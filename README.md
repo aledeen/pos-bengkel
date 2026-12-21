@@ -1,4 +1,4 @@
-# POS Bengkel Maju Motor
+# POS Bengkel
 
 Aplikasi kasir bengkel motor berbentuk PWA (HTML + manifest + service worker, tanpa build step).
 

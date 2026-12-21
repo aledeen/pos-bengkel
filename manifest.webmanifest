@@ -1,6 +1,6 @@
 {
-  "name": "POS Bengkel Maju Motor",
-  "short_name": "Maju Motor",
+  "name": "POS Bengkel",
+  "short_name": "POS Bengkel",
   "description": "Kasir bengkel motor: antrean, stok, dan ringkasan.",
   "lang": "id",
   "start_url": "./",

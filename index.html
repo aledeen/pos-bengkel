@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>POS bengkel motor</title>
+<title>POS Bengkel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -178,7 +178,7 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 </style>
 
 <header class="top">
-  <div class="brand" id="brand">Kasir Bengkel<small>Kasir bengkel motor</small></div>
+  <div class="brand" id="brand">POS Bengkel<small>Kasir bengkel motor</small></div>
   <div class="who"><span id="who"></span><button class="out" data-act="logout">Keluar</button></div>
 </header>
 <main id="view"></main>
@@ -203,7 +203,7 @@ const SB_URL='https://bghzemxcxkxkbraznggv.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnaHplbXhjeGt4a2JyYXpuZ2d2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzU1NDYsImV4cCI6MjExMzQxMTU0Nn0.XaPrx2dcYdYoW4xnGSd3SNxx7TU4DzurAEzfe81njXo';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 /* Header struk. Ganti nama, alamat, dan telepon sesuai bengkel. */
-const BK0={nama:'Bengkel Motor',alamat:'',telp:''};
+const BK0={nama:'POS Bengkel',alamat:'',telp:''};
 const bk=()=>S.bengkel||BK0;
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -262,7 +262,7 @@ function showLogin(msg){
   S.me=null;unsubscribe();closeSheet();
   $('#view').innerHTML='';$('#who').textContent='';
   const l=$('#login');l.classList.add('on');
-  const nm=esc(lsGet('bengkel-nama')||'Kasir Bengkel');
+  const nm=esc(lsGet('bengkel-nama')||'POS Bengkel');
   l.innerHTML=`<div class="lwrap"><aside class="lhero" aria-hidden="true"><svg class="lgear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     <div class="lh-in"><div class="lh-name">${nm}</div><div class="lh-sub">Kasir bengkel motor</div>
     <ul class="lh-list"><li>Catat motor masuk dan antrean kerja</li><li>Jasa dan sparepart terhitung otomatis</li><li>Stok berkurang sendiri, struk siap dikirim</li></ul></div></aside>
