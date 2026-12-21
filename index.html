@@ -606,7 +606,7 @@ function render(){
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
   if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim');
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim'||ui.tab==='antrean');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
     :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():ui.tab==='bon'?vBon():vRingkasan();
@@ -694,7 +694,8 @@ function sCheckout(keep){
 function vAntrean(){
   const aktif=S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status));
   const beres=S.orders.filter(o=>['lunas','bon','batal'].includes(o.status));
-  return `<h2>Antrean hari ini</h2>
+  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Antrean</button></div>
+  <h2 class="rpjudul">Antrean hari ini</h2>
   <div class="field"><input id="s-in" type="search" placeholder="Cari plat, nama, keluhan, mekanik" value="${esc(ui.sqA)}" aria-label="Cari motor"></div>
   <div class="chips" style="margin-bottom:12px">
     <button class="chip" data-act="filter" data-v="aktif" aria-pressed="${ui.filter==='aktif'}">Aktif (${aktif.length})</button>
