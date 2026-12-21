@@ -415,6 +415,12 @@ body.home .top{display:none}
 .addbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .srow.pil{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
 .srow.pil:last-child{border-bottom:1px solid var(--line)}
+.kh .addbtn{margin-left:10px;padding:7px 14px 7px 10px;font-size:14px}
+.kh:has(.addbtn){justify-content:flex-start}
+.addrow.lap{display:none}
+@media (min-width:900px){.addrow.lap{display:block}}
+#sheet.mid{position:fixed;top:50%;left:50%;bottom:auto;right:auto;width:min(420px,calc(100% - 32px));max-height:80%;transform:translate(-50%,-50%);border-radius:20px;padding:20px 18px 18px;box-shadow:0 20px 60px rgba(0,0,0,.35);border:1px solid var(--line)}
+#sheet.mid .grab{display:none}
 </style>
 
 <header class="top">
@@ -847,8 +853,8 @@ async function jalankanImpor(){
 }
 function vStok(){
   const f=ui.seg==='jasa'?'jasa':'part';
-  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Stok</button></div>
-  ${isOwner()?`<div class="addrow"><button class="addbtn" data-act="tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah</button></div>`:''}
+  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Stok</button>${isOwner()?`<button class="addbtn" data-act="tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah</button>`:''}</div>
+  ${isOwner()?`<div class="addrow lap"><button class="addbtn" data-act="tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah</button></div>`:''}
   <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="seg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
   <div class="field" style="margin-bottom:12px"><input id="s-in" type="search" placeholder="Cari" value="${esc(ui.sqS)}" aria-label="Cari"></div>
   <div class="grid stk2" id="list">${stokList()}</div>
@@ -987,8 +993,8 @@ function sKasirDel(id){
 }
 
 /* ---------- sheets ---------- */
-function openSheet(html,keep,full){const s=$('#sheet');s.classList.toggle('full',!!full);const st=keep?s.scrollTop:0;s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');s.scrollTop=st;updBar()}
-function closeSheet(){$('#sheet').classList.remove('on','full');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q='';ui.imp=null;updBar()}
+function openSheet(html,keep,full,mid){const s=$('#sheet');s.classList.toggle('full',!!full);s.classList.toggle('mid',!!mid);const st=keep?s.scrollTop:0;s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');s.scrollTop=st;updBar()}
+function closeSheet(){$('#sheet').classList.remove('on','full','mid');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q='';ui.imp=null;updBar()}
 
 function sNew(){
   openSheet(`<h2>Motor masuk</h2>
@@ -1280,7 +1286,7 @@ const A={
     ui.sheet={k:'tambah'};
     openSheet(`<h2>Tambah</h2>
     <button class="srow pil" data-act="${j?'jasaedit':'part'}" data-v=""><span class="sico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="stx"><b>Tambah ${j?'jasa':'sparepart'}</b><small>Isi satu per satu</small></span></button>
-    <button class="srow pil" data-act="impor"><span class="sico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13l6 6M15 13l-6 6"/></svg></span><span class="stx"><b>Impor dari Excel</b><small>Banyak barang sekaligus dari file</small></span></button>`);
+    <button class="srow pil" data-act="impor"><span class="sico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13l6 6M15 13l-6 6"/></svg></span><span class="stx"><b>Impor dari Excel</b><small>Banyak barang sekaligus dari file</small></span></button>`,false,false,true);
   },
   close(){closeSheet()},
   new(){sNew()},
