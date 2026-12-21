@@ -449,6 +449,13 @@ body.home .top{display:none}
  .rpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;max-width:1100px}
  .rpgrid>div:last-child .rpsec:first-child{margin-top:0}
 }
+.rpbox{padding:14px 16px}
+.rpbox small{font-size:14px}
+.rpbox b{font-size:28px}
+.rpit strong{font-size:20px;font-weight:700}
+.rpit small{font-size:15px}
+.rpsec h3{font-size:22px}
+.rpitem{padding:14px 16px}
 </style>
 
 <header class="top">
@@ -924,9 +931,9 @@ function vRingkasan(){
     <div class="rprow2">
      <div class="rpbox"><small>Laba kasar hari ini</small><b>${rp(r.hari.laba)}</b></div>
      <div class="rpbox${r.bon_total>0?' warn':''}"><small>Bon belum lunas</small><b>${rp(r.bon_total)}</b></div>
+     <div class="rpbox"><small>Omzet bulan ini</small><b>${rp(r.bulan.omzet)}</b></div>
+     <div class="rpbox"><small>Laba bulan ini</small><b>${rp(r.bulan.laba)}</b></div>
     </div>
-    <div class="rpbox rpbulan"><small>Bulan ini</small><b>${rp(r.bulan.omzet)}</b>
-     <div class="rpsub"><span>Laba kasar <strong>${rp(r.bulan.laba)}</strong></span><span>Motor <strong>${r.bulan.motor}</strong></span></div></div>
    </div>
    <div>
     <div class="rpsec"><h3>Bon belum lunas</h3>${bon.length?`<span class="rpcnt">${bon.length}</span>`:''}</div>
