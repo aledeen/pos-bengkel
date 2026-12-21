@@ -147,6 +147,21 @@ button.card:active{transform:scale(.99)}
 .cpanel{display:none}
 .qchip{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:14px;padding:8px 6px;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
 .qchip b{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;text-align:center;text-decoration:none;padding:0 5px;margin-left:2px}
+.slist{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.srow{display:flex;align-items:center;gap:14px;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 14px;text-align:left}
+.srow:last-child{border-bottom:0}
+.srow:active{background:var(--idle-bg)}
+.sico{flex:none;width:38px;height:38px;border-radius:10px;background:var(--idle-bg);color:var(--steel);display:flex;align-items:center;justify-content:center}
+.sico svg,.schev svg,.sback svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stx{flex:1;min-width:0}
+.stx b{display:block;font-size:16px;font-weight:600}
+.stx small{display:block;font-size:13px;color:var(--mute);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.schev{flex:none;color:var(--mute);display:flex}
+.srow.bad .stx b{color:var(--bad)}.srow.bad .sico{background:var(--bad-bg);color:var(--bad)}
+.proff{margin:0 0 16px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.proff .av{width:46px;height:46px;font-size:20px}
+.proff .whoin b{font-size:17px}.proff .whoin span{font-size:13px}
+.sback{display:inline-flex;align-items:center;gap:2px;border:0;background:transparent;color:var(--accent);font-weight:600;font-size:15px;padding:4px 8px 4px 0;margin:-4px 0 6px -4px}
 .cara2{margin:6px 0 14px;padding-left:20px;line-height:1.6;font-size:14px;color:var(--mute)}
 .cara2 b{color:var(--ink)}
 .filebtn{display:block;text-align:center;margin-top:8px;cursor:pointer}
@@ -351,7 +366,7 @@ const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Luna
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
 let S={bengkel:null,kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
-let ui={authTab:'masuk',loginRole:(()=>{try{return localStorage.getItem('login-role')==='kasir'?'kasir':'owner'}catch(e){return 'owner'}})(),sqA:'',sqS:'',tab:'jual',cart:{},kq:'',kseg:'semua',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
+let ui={authTab:'masuk',loginRole:(()=>{try{return localStorage.getItem('login-role')==='kasir'?'kasir':'owner'}catch(e){return 'owner'}})(),sqA:'',sqS:'',tab:'jual',setPage:null,cart:{},kq:'',kseg:'semua',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
 const isOwner=()=>S.me?.role==='owner';
@@ -772,25 +787,40 @@ function vKasir(){
     <div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-act="kasirpass" data-v="${x.id}">Ganti password</button><button class="btn dng" style="flex:1" data-act="kasirdel" data-v="${x.id}">Hapus</button></div></div>`).join(''):'<div class="mute" style="margin-bottom:12px">Belum ada akun kasir.</div>'}
   <button class="btn pri full" data-act="kasirnew" style="margin-top:6px">+ Tambah kasir</button>`;
 }
+const IKON={
+  bengkel:'<path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/>',
+  printer:'<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><path d="M6 14h12v7H6z"/>',
+  tampilan:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  pasang:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/>',
+  keluar:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'};
+const ik=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+function setRow(act,ikon,judul,sub,cls){
+  return `<button class="srow${cls?' '+cls:''}" data-act="${act}"><span class="sico">${ik(ikon)}</span><span class="stx"><b>${judul}</b>${sub?`<small>${sub}</small>`:''}</span>${act==='logout'?'':'<span class="schev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>'}</button>`;
+}
+function setPage(judul,isi){
+  return `<button class="sback" data-act="setback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Pengaturan</button><h2>${judul}</h2>${isi}`;
+}
 function vPengaturan(){
-  const B=bk(),own=isOwner(),t=getTema();
-  return `<h2>Pengaturan</h2>
-  ${own?`<h3>Data bengkel</h3>
-  <div class="note">Nama, alamat, dan telepon ini tampil di bagian atas aplikasi dan di struk.</div>
+  const B=bk(),own=isOwner(),t=getTema(),pg=ui.setPage;
+  if(pg==='bengkel'&&own)return setPage('Data bengkel',`<div class="note">Nama, alamat, dan telepon ini tampil di bagian atas aplikasi dan di struk.</div>
   <div class="field"><label for="b-nama">Nama bengkel</label><input id="b-nama" maxlength="60" value="${esc(B.nama)}"></div>
   <div class="field"><label for="b-alamat">Alamat (boleh kosong)</label><input id="b-alamat" maxlength="120" value="${esc(B.alamat)}"></div>
   <div class="field"><label for="b-telp">Nomor telepon (boleh kosong)</label><input id="b-telp" inputmode="tel" maxlength="30" value="${esc(B.telp)}"></div>
-  <button class="btn pri full" data-act="savebk">Simpan</button>`:''}
-  <h3 style="margin-top:24px">Printer struk</h3>
-  <div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
-  <button class="btn full" data-act="bttest">Tes cetak</button>
-  <h3 style="margin-top:24px">Aplikasi</h3>
-  ${pasangHtml()}
-  <h3 style="margin-top:24px">Tampilan</h3>
-  <div class="temaseg" role="group" aria-label="Tema">${TEMA.map(k=>`<button data-act="tema" data-v="${k}" aria-pressed="${t===k}">${TEMA_L[k]}</button>`).join('')}</div>
-  <div class="akun-sec"><h3>Akun</h3>
-  <div class="me"><span class="av">${esc((S.me.nama||'?').trim().charAt(0).toUpperCase())}</span><div class="whoin"><b>${esc(S.me.nama||'Pengguna')}</b><span>${own?'Owner':'Kasir'}</span></div></div>
-  <button class="btn dng full" data-act="logout">Keluar</button></div>`;
+  <button class="btn pri full" data-act="savebk">Simpan</button>`);
+  if(pg==='printer')return setPage('Printer struk',`<div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
+  <button class="btn full" data-act="bttest">Tes cetak</button>`);
+  if(pg==='tampilan')return setPage('Tampilan',`<div class="note">Otomatis mengikuti pengaturan terang atau gelap di perangkat Anda.</div>
+  <div class="temaseg" role="group" aria-label="Tema">${TEMA.map(k=>`<button data-act="tema" data-v="${k}" aria-pressed="${t===k}">${TEMA_L[k]}</button>`).join('')}</div>`);
+  if(pg==='pasang')return setPage('Pasang aplikasi',pasangHtml());
+  return `<h2>Pengaturan</h2>
+  <div class="me proff"><span class="av">${esc((S.me.nama||'?').trim().charAt(0).toUpperCase())}</span><div class="whoin"><b>${esc(S.me.nama||'Pengguna')}</b><span>${own?'Owner':'Kasir'}</span></div></div>
+  <div class="slist">
+    ${own?setRow('setpage','bengkel','Data bengkel',esc(B.nama)).replace('data-act="setpage"','data-act="setpage" data-v="bengkel"'):''}
+    ${setRow('setpage','printer','Printer struk','Tes cetak dan Bluetooth').replace('data-act="setpage"','data-act="setpage" data-v="printer"')}
+    ${setRow('setpage','tampilan','Tampilan',TEMA_L[t]).replace('data-act="setpage"','data-act="setpage" data-v="tampilan"')}
+    ${setRow('setpage','pasang','Pasang aplikasi',standalone()?'Sudah terpasang':'Ikon di layar utama').replace('data-act="setpage"','data-act="setpage" data-v="pasang"')}
+  </div>
+  <div class="slist akun-sec" style="margin-top:18px">${setRow('logout','keluar','Keluar','','bad')}</div>`;
 }
 function sKasirNew(){
   openSheet(`<h2>Tambah kasir</h2>
@@ -1050,6 +1080,8 @@ const A={
     await reload();closeSheet();if(getO(oid))sOrder(oid);
     toast(bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
   },
+  setpage(v){ui.setPage=v;render();$('#view').scrollTop=0},
+  setback(){ui.setPage=null;render();$('#view').scrollTop=0},
   async atab(v){ui.authTab=v;showLogin()},
   async daftar(){
     const nama=$('#d-nama').value.trim(),email=$('#d-email').value.trim(),password=$('#d-pass').value,m=$('#l-msg');
@@ -1070,7 +1102,7 @@ const A={
   },
   async logout(){await sb.auth.signOut();showLogin()},
   async retry(){await reload()},
-  async tab(v){ui.tab=v;closeSheet();render();if(v==='tim')await refreshKasir()},
+  async tab(v){if(v==='pengaturan')ui.setPage=null;ui.tab=v;closeSheet();render();if(v==='tim')await refreshKasir()},
   kasirnew(){sKasirNew()},
   kasirpass(v){sKasirPass(v)},
   kasirdel(v){sKasirDel(v)},
@@ -1169,7 +1201,7 @@ const A={
     if(!nama){toast('Isi nama bengkel.');return}
     const r=ok(await sb.from('pengaturan').update({nama,alamat,telp}).eq('id',true).select('nama,alamat,telp'));
     if(!r.length)throw new Error('Tidak bisa menyimpan. Pastikan masuk sebagai owner.');
-    S.bengkel=r[0];lsSet('bengkel-nama',nama);render();toast('Tersimpan.');
+    S.bengkel=r[0];lsSet('bengkel-nama',nama);ui.setPage=null;render();toast('Tersimpan.');
   },
   part(v){sPart(v||null)},
   async savepart(v){
