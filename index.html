@@ -149,8 +149,14 @@ button.card:active{transform:scale(.99)}
 .grab{width:42px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
 .line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
 .line .nm{flex:1;min-width:0}
-.q{display:flex;align-items:center;gap:6px}
-.q button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.ci{padding:10px 0;border-bottom:1px solid var(--line)}
+.ci-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ci-nm{font-weight:600;font-size:16px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.ci-sub{font-size:16px;white-space:nowrap}
+.ci-bot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px;font-size:14px}
+.q{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.q .qv{min-width:40px;text-align:center;font-weight:700;font-size:16px}
+.q button{width:42px;height:38px;border:0;background:var(--bg);color:var(--ink);font-weight:700;font-size:20px;touch-action:manipulation}
 .tot{display:flex;justify-content:space-between;font-family:var(--f-display);font-weight:700;font-size:26px;margin:12px 0}
 pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;padding:12px;font-size:12.5px;line-height:1.35;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:8px 0 12px}
 #toast{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;display:none;max-width:90%;text-align:center}
@@ -439,7 +445,7 @@ function vJual(){
 }
 function updBar(){
   const b=$('#cartbar');if(!b)return;
-  b.style.display=(S.me&&ui.tab==='jual'&&!ui.loadErr)?'flex':'none';
+  b.style.display=(S.me&&ui.tab==='jual'&&!ui.loadErr&&!$('#sheet').classList.contains('on'))?'flex':'none';
   const n=cartCount();$('#cb-n').textContent=n+' item';$('#cb-t').textContent=rp(cartTotal());$('#cb-go').disabled=!n;
 }
 function updTile(k){
@@ -452,7 +458,7 @@ function updKembaliC(){const k=$('#kemb');if(!k)return;const t=cartTotal(),u=par
 function sCheckout(keep){
   const its=cartItems(),t=cartTotal();ui.sheet={k:'checkout'};
   openSheet(`<h2>Checkout</h2>
-  ${its.map(i=>`<div class="line"><div class="nm">${esc(i.nama)}<div class="mute">${rp(i.harga)}</div></div><div class="q"><button data-act="cdec" data-v="${i.k}" aria-label="Kurangi">−</button><span>${i.qty}</span><button data-act="cinc" data-v="${i.k}" aria-label="Tambah">+</button></div><strong style="min-width:84px;text-align:right">${rp(i.harga*i.qty)}</strong></div>`).join('')}
+  ${its.map(i=>`<div class="ci"><div class="ci-top"><span class="ci-nm">${esc(i.nama)}</span><strong class="ci-sub">${rp(i.harga*i.qty)}</strong></div><div class="ci-bot"><span class="mute">${rp(i.harga)} × ${i.qty}</span><div class="q"><button data-act="cdec" data-v="${i.k}" aria-label="Kurangi ${esc(i.nama)}">−</button><span class="qv">${i.qty}</span><button data-act="cinc" data-v="${i.k}" aria-label="Tambah ${esc(i.nama)}">+</button></div></div></div>`).join('')}
   <div class="tot"><span>Total</span><span>${rp(t)}</span></div>
   <div class="field"><label for="c-plat">Plat nomor (opsional)</label><input id="c-plat" placeholder="B 1234 ABC" autocapitalize="characters" value="${esc(ui.co.plat)}"></div>
   <div class="field"><label for="c-nama">Nama pelanggan${ui.metode==='Bon'?' (wajib untuk bon)':' (opsional)'}</label><input id="c-nama" value="${esc(ui.co.nama)}"></div>
@@ -579,8 +585,8 @@ function sKasirDel(id){
 }
 
 /* ---------- sheets ---------- */
-function openSheet(html,keep){const s=$('#sheet');const st=keep?s.scrollTop:0;s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');s.scrollTop=st}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q=''}
+function openSheet(html,keep){const s=$('#sheet');const st=keep?s.scrollTop:0;s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');s.scrollTop=st;updBar()}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q='';updBar()}
 
 function sNew(){
   openSheet(`<h2>Motor masuk</h2>
