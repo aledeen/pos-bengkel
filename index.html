@@ -147,6 +147,16 @@ button.card:active{transform:scale(.99)}
 .cpanel{display:none}
 .qchip{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:14px;padding:8px 6px;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
 .qchip b{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;text-align:center;text-decoration:none;padding:0 5px;margin-left:2px}
+.cara2{margin:6px 0 14px;padding-left:20px;line-height:1.6;font-size:14px;color:var(--mute)}
+.cara2 b{color:var(--ink)}
+.filebtn{display:block;text-align:center;margin-top:8px;cursor:pointer}
+.imlist{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:14px;max-height:36vh;overflow-y:auto}
+.imrow{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.imrow:last-child{border-bottom:0}
+.imrow small{display:block;font-size:12px;color:var(--mute);font-weight:400}
+.imn{min-width:0;font-weight:600;overflow-wrap:anywhere}
+.imh{text-align:right;font-weight:700;white-space:nowrap;font-family:var(--f-display);font-size:18px}
+.imh small.nw{color:var(--ok)}.imh small.up{color:var(--info)}
 .cara{margin:6px 0 16px;padding-left:20px;line-height:1.7}
 .qty{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .mn{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
@@ -563,6 +573,161 @@ function stokList(){
   return r.map(j=>`<button class="card tile-b" data-act="jasaedit" data-v="${j.id}">
     <span class="kel"><strong>${esc(j.nama)}</strong></span><span class="big">${rp(j.harga)}</span></button>`).join('');
 }
+/* ---------- Impor dari Excel / CSV (khusus owner) ---------- */
+function parseCSV(t){
+  t=t.replace(/^\uFEFF/,'');
+  const first=t.split(/\r?\n/).find(l=>l.trim())||'';
+  const cnt=c=>first.split(c).length-1;
+  const d=[[';',cnt(';')],[',',cnt(',')],['\t',cnt('\t')]].sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],c='',q=false;
+  for(let i=0;i<t.length;i++){
+    const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch==='"')q=true;
+    else if(ch===d){row.push(c);c=''}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(c);c='';rows.push(row);row=[]}
+    else c+=ch;
+  }
+  if(c!==''||row.length){row.push(c);rows.push(row)}
+  return rows;
+}
+async function inflateRaw(u8){
+  const ds=new DecompressionStream('deflate-raw');
+  const w=ds.writable.getWriter();w.write(u8);w.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+async function readZip(buf){
+  const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;
+  for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('File bukan .xlsx yang valid.');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={},dec=new TextDecoder();
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const meth=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+    const name=dec.decode(u.subarray(p+46,p+46+nl));
+    files[name]={meth,cs,lo};p+=46+nl+el+cl;
+  }
+  const get=async nm=>{
+    const f=files[nm];if(!f)return null;
+    const ls=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true);
+    const raw=u.subarray(ls,ls+f.cs);
+    return dec.decode(f.meth===0?raw:await inflateRaw(raw));
+  };
+  return {files,get};
+}
+async function readXlsx(buf){
+  const z=await readZip(buf);
+  const names=Object.keys(z.files).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));
+  if(!names.length)throw new Error('Lembar kerja tidak ditemukan di file ini.');
+  const dp=new DOMParser(),txt=n=>[...n.getElementsByTagName('t')].map(x=>x.textContent).join('');
+  let ss=[];const sx=await z.get('xl/sharedStrings.xml');
+  if(sx)ss=[...dp.parseFromString(sx,'application/xml').getElementsByTagName('si')].map(txt);
+  const doc=dp.parseFromString(await z.get(names[0]),'application/xml');
+  const col=r=>{let n=0;for(const ch of r.replace(/\d/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
+  const rows=[];
+  for(const r of doc.getElementsByTagName('row')){
+    const arr=[];
+    for(const c of r.getElementsByTagName('c')){
+      const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0]?.textContent;
+      let val='';
+      if(t==='s')val=ss[+v]??'';else if(t==='inlineStr')val=txt(c);else if(v!=null)val=v;
+      arr[col(c.getAttribute('r')||'A1')]=val;
+    }
+    rows.push(Array.from(arr,x=>x??''));
+  }
+  return rows;
+}
+function numId(v){
+  if(typeof v==='number')return Math.round(v);
+  let t=String(v??'').replace(/rp|\s/gi,'');if(!t)return null;
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');
+  else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');
+  else t=t.replace(',','.');
+  const n=parseFloat(t);return isFinite(n)?Math.round(n):null;
+}
+const IM_KOLOM={jenis:['jenis','tipe','kategori','type'],nama:['nama','namabarang','namaitem','barang','item','produk','namajasa'],harga:['harga','hargajual','jual','hargasatuan','price'],stok:['stok','qty','jumlah','stock'],modal:['modal','hargamodal','hpp','hargabeli','beli'],min:['stokminimal','minstok','minimal','batas','batasstok','stokmin']};
+function bacaImpor(rows){
+  rows=rows.filter(r=>r.some(c=>String(c??'').trim()!==''));
+  if(rows.length<2)throw new Error('File kosong atau hanya berisi judul kolom.');
+  const norm=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const head=rows[0].map(norm),idx={};
+  for(const k in IM_KOLOM){const i=head.findIndex(h=>IM_KOLOM[k].includes(h));if(i>=0)idx[k]=i}
+  if(idx.nama==null||idx.harga==null)throw new Error('Kolom "Nama" dan "Harga jual" wajib ada di baris pertama. Unduh template untuk contoh.');
+  const get=(r,k)=>idx[k]==null?'':r[idx[k]]??'';
+  const items=[],errors=[],seen=new Map();
+  rows.slice(1).forEach((r,i)=>{
+    const baris=i+2,nama=String(get(r,'nama')).trim(),harga=numId(get(r,'harga'));
+    if(!nama&&harga==null)return;
+    if(!nama){errors.push(`Baris ${baris}: nama kosong`);return}
+    if(!harga||harga<=0){errors.push(`Baris ${baris}: harga "${nama}" kosong atau bukan angka`);return}
+    const stok=numId(get(r,'stok')),modal=numId(get(r,'modal')),min=numId(get(r,'min'));
+    const j=norm(get(r,'jenis'));
+    const tipe=/^(jasa|service|servis|layanan)/.test(j)?'jasa':/^(part|spare|barang|oli|produk)/.test(j)?'part':(stok!=null||modal!=null?'part':'jasa');
+    if((stok!=null&&stok<0)||(modal!=null&&modal<0)){errors.push(`Baris ${baris}: stok atau modal "${nama}" tidak boleh minus`);return}
+    const key=tipe+':'+nama.toLowerCase(),it={tipe,nama,harga,stok,modal,min,baris};
+    const ex=(tipe==='jasa'?S.jasa:S.parts).find(x=>x.nama.trim().toLowerCase()===nama.toLowerCase());
+    it.id=ex?.id||null;
+    if(seen.has(key)){items[seen.get(key)]=it;errors.push(`Baris ${baris}: "${nama}" muncul dua kali, yang terakhir dipakai`)}else{seen.set(key,items.length);items.push(it)}
+  });
+  if(!items.length)throw new Error('Tidak ada baris yang bisa diimpor.'+(errors.length?' '+errors[0]:''));
+  return {items,errors};
+}
+function templateCSV(){
+  const L=['Jenis;Nama;Harga jual;Stok;Modal;Stok minimal','Jasa;Ganti oli;15000;;;','Jasa;Servis CVT;85000;;;','Sparepart;Oli X 1 liter;55000;20;40000;3','Sparepart;Kampas rem depan;30000;10;20000;3'];
+  return '\uFEFF'+L.join('\r\n')+'\r\n';
+}
+function unduhTemplate(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([templateCSV()],{type:'text/csv;charset=utf-8'}));a.download='template-impor-pos-bengkel.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function sImpor(){
+  ui.sheet={k:'impor'};const im=ui.imp;
+  if(!im){openSheet(`<h2>Impor dari Excel</h2>
+  <div class="note">Isi daftar jasa dan sparepart di Excel, simpan sebagai <b>.xlsx</b> atau <b>.csv</b>, lalu pilih filenya di sini. Baris pertama berisi judul kolom.</div>
+  <ul class="cara2"><li><b>Nama</b> dan <b>Harga jual</b> wajib diisi.</li><li><b>Jenis</b>: tulis Jasa atau Sparepart. Kalau dikosongkan, baris yang punya stok atau modal dianggap sparepart.</li><li><b>Stok</b>, <b>Modal</b>, <b>Stok minimal</b> hanya untuk sparepart dan boleh kosong.</li><li>Nama yang sudah ada akan <b>diperbarui</b>. Kolom yang dikosongkan tidak mengubah data lama.</li></ul>
+  <button class="btn full" data-act="templateimp">Unduh template (bisa dibuka di Excel)</button>
+  <label class="btn pri full filebtn" for="im-file">Pilih file Excel atau CSV</label>
+  <input id="im-file" type="file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>`);
+    $('#im-file').addEventListener('change',async e=>{
+      const f=e.target.files[0];if(!f)return;
+      try{
+        let rows;
+        if(/\.xlsx$/i.test(f.name))rows=await readXlsx(await f.arrayBuffer());
+        else if(/\.xls$/i.test(f.name))throw new Error('Format .xls lama belum didukung. Simpan ulang sebagai .xlsx atau .csv.');
+        else rows=parseCSV(await f.text());
+        ui.imp={...bacaImpor(rows),file:f.name};sImpor();
+      }catch(err){toast(errMsg(err));e.target.value=''}
+    });
+    return;
+  }
+  const baru=im.items.filter(i=>!i.id).length,ubah=im.items.length-baru;
+  openSheet(`<h2>Periksa sebelum impor</h2>
+  <div class="mute" style="margin-bottom:10px">${esc(im.file)}</div>
+  <div class="chips" style="margin-bottom:12px"><span class="pill s-lunas">${baru} baru</span><span class="pill s-selesai">${ubah} diperbarui</span>${im.errors.length?`<span class="pill s-bon">${im.errors.length} catatan</span>`:''}</div>
+  <div class="imlist">${im.items.slice(0,40).map(i=>`<div class="imrow"><span class="imn">${esc(i.nama)}<small>${i.tipe==='jasa'?'Jasa':'Sparepart'}${i.stok!=null?' · stok '+i.stok:''}${i.modal!=null?' · modal '+rp(i.modal):''}</small></span><span class="imh">${rp(i.harga)}<small class="${i.id?'up':'nw'}">${i.id?'diperbarui':'baru'}</small></span></div>`).join('')}${im.items.length>40?`<div class="mute" style="padding:8px 0">dan ${im.items.length-40} baris lainnya</div>`:''}</div>
+  ${im.errors.length?`<h3>Catatan</h3><ul class="cara2">${im.errors.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}${im.errors.length>8?`<li>dan ${im.errors.length-8} catatan lainnya</li>`:''}</ul>`:''}
+  <button class="btn pri full" data-act="imporgo">Impor ${im.items.length} item</button>
+  <button class="btn full" data-act="imporulang" style="margin-top:8px">Pilih file lain</button>`);
+}
+async function jalankanImpor(){
+  const im=ui.imp;if(!im||!isOwner())return;
+  const chunk=async(arr,fn,n=8)=>{for(let i=0;i<arr.length;i+=n)await Promise.all(arr.slice(i,i+n).map(fn))};
+  const J=im.items.filter(i=>i.tipe==='jasa'),P=im.items.filter(i=>i.tipe==='part');
+  const jb=J.filter(i=>!i.id),ju=J.filter(i=>i.id),pb=P.filter(i=>!i.id),pu=P.filter(i=>i.id);
+  if(jb.length)ok(await sb.from('jasa').insert(jb.map(i=>({nama:i.nama,harga:i.harga}))));
+  await chunk(ju,async i=>ok(await sb.from('jasa').update({nama:i.nama,harga:i.harga}).eq('id',i.id)));
+  if(pb.length){
+    const r=ok(await sb.from('parts').insert(pb.map(i=>({nama:i.nama,harga:i.harga,stok:i.stok??0,min_stok:i.min??3}))).select('id,nama'));
+    const m=pb.map((i,k)=>({part_id:r[k].id,modal:i.modal??0}));
+    ok(await sb.from('part_modal').upsert(m));
+  }
+  await chunk(pu,async i=>{
+    const d={nama:i.nama,harga:i.harga};if(i.stok!=null)d.stok=i.stok;if(i.min!=null)d.min_stok=i.min;
+    ok(await sb.from('parts').update(d).eq('id',i.id));
+    if(i.modal!=null)ok(await sb.from('part_modal').upsert({part_id:i.id,modal:i.modal}));
+  });
+  const n=im.items.length,b=jb.length+pb.length;ui.imp=null;closeSheet();await reload();
+  toast(`${n} item diimpor: ${b} baru, ${n-b} diperbarui.`);
+}
 function vStok(){
   return `<h2>Stok dan harga</h2>
   <div class="field"><input id="s-in" type="search" placeholder="Cari ${ui.seg==='part'?'sparepart atau oli':'jasa'}" value="${esc(ui.sqS)}" aria-label="Cari"></div>
@@ -571,7 +736,7 @@ function vStok(){
     <button class="chip" data-act="seg" data-v="jasa" aria-pressed="${ui.seg==='jasa'}">Jasa</button>
   </div>
   <div class="grid" id="list">${stokList()}</div>
-  ${isOwner()?`<button class="btn pri full" data-act="${ui.seg==='part'?'part':'jasaedit'}" data-v="">+ Tambah ${ui.seg==='part'?'sparepart':'jasa'}</button>`:`<div class="note">Hanya owner yang bisa mengubah stok dan harga.</div>`}`;
+  ${isOwner()?`<button class="btn pri full" data-act="${ui.seg==='part'?'part':'jasaedit'}" data-v="">+ Tambah ${ui.seg==='part'?'sparepart':'jasa'}</button><button class="btn full" data-act="impor" style="margin-top:8px">Impor dari Excel</button>`:`<div class="note">Hanya owner yang bisa mengubah stok dan harga.</div>`}`;
 }
 function vRingkasan(){
   if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Ringkasan omzet dan laba hanya tampil untuk akun owner.</div>`;
@@ -649,7 +814,7 @@ function sKasirDel(id){
 
 /* ---------- sheets ---------- */
 function openSheet(html,keep){const s=$('#sheet');const st=keep?s.scrollTop:0;s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');s.scrollTop=st;updBar()}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q='';updBar()}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q='';ui.imp=null;updBar()}
 
 function sNew(){
   openSheet(`<h2>Motor masuk</h2>
@@ -1018,6 +1183,10 @@ const A={
     closeSheet();await reload();toast('Tersimpan.');
   },
   jasaedit(v){sJasa(v||null)},
+  impor(){if(!isOwner())return;ui.imp=null;sImpor()},
+  imporulang(){ui.imp=null;sImpor()},
+  templateimp(){unduhTemplate()},
+  async imporgo(){await jalankanImpor()},
   async savejasa(v){
     const nama=$('#j-nama').value.trim(),harga=num('#j-harga');
     if(!nama||!harga){toast('Isi nama dan harga.');return}
