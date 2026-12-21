@@ -403,6 +403,13 @@ body.home .top{display:none}
 .oc .ft{padding-top:10px;border-top:1px solid var(--line);font-size:14px;align-items:center}
 .oc .ft b{font-size:20px}
 .oc .pill{font-size:12px;padding:4px 10px;border-radius:999px}
+.grid.stk2{gap:7px}
+.stk2 .card.tile-b{align-items:center;justify-content:center;text-align:center;gap:6px;padding:14px 10px;min-height:112px;margin-bottom:0}
+.stk2 .kel strong{font-size:22px;font-weight:800;line-height:1.15;display:block}
+.stk2 .big{font-size:17px;font-weight:500;font-family:var(--f-body);letter-spacing:0;color:var(--mute)}
+.stk2 .stk{font-size:14px;color:var(--mute)}.stk2 .stk b{font-size:20px;color:var(--ink)}
+@media (max-width:1099px){.grid.stk2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:600px) and (max-width:1099px){.grid.stk2{gap:9px}.stk2 .kel strong{font-size:24px}}
 </style>
 
 <header class="top">
@@ -552,7 +559,7 @@ function render(){
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
   if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual');
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
     :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
@@ -651,7 +658,7 @@ function vAntrean(){
 }
 function stokList(){
   const q=ui.sqS.trim().toLowerCase();
-  if(ui.seg==='part'){
+  if(ui.seg!=='jasa'){
     const r=S.parts.filter(p=>p.nama.toLowerCase().includes(q));
     if(!r.length)return `<div class="lock" style="grid-column:1/-1">${S.parts.length?'Tidak ada sparepart yang cocok.':'Belum ada sparepart.'}</div>`;
     return r.map(p=>`<button class="card tile-b part" data-act="part" data-v="${p.id}">
@@ -834,14 +841,12 @@ async function jalankanImpor(){
   toast(`${n} item diimpor: ${b} baru, ${n-b} diperbarui.`);
 }
 function vStok(){
-  return `<h2>Stok dan harga</h2>
-  <div class="field"><input id="s-in" type="search" placeholder="Cari ${ui.seg==='part'?'sparepart atau oli':'jasa'}" value="${esc(ui.sqS)}" aria-label="Cari"></div>
-  <div class="chips" style="margin-bottom:12px">
-    <button class="chip" data-act="seg" data-v="part" aria-pressed="${ui.seg==='part'}">Sparepart dan oli</button>
-    <button class="chip" data-act="seg" data-v="jasa" aria-pressed="${ui.seg==='jasa'}">Jasa</button>
-  </div>
-  <div class="grid" id="list">${stokList()}</div>
-  ${isOwner()?`<button class="btn pri full" data-act="${ui.seg==='part'?'part':'jasaedit'}" data-v="">+ Tambah ${ui.seg==='part'?'sparepart':'jasa'}</button><button class="btn full" data-act="impor" style="margin-top:8px">Impor dari Excel</button>`:`<div class="note">Hanya owner yang bisa mengubah stok dan harga.</div>`}`;
+  const f=ui.seg==='jasa'?'jasa':'part';
+  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Stok</button></div>
+  <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="seg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
+  <div class="field" style="margin-bottom:12px"><input id="s-in" type="search" placeholder="Cari" value="${esc(ui.sqS)}" aria-label="Cari"></div>
+  <div class="grid stk2" id="list">${stokList()}</div>
+  ${isOwner()?`<button class="btn pri full" data-act="${f==='part'?'part':'jasaedit'}" data-v="">+ Tambah ${f==='part'?'sparepart':'jasa'}</button><button class="btn full" data-act="impor" style="margin-top:8px">Impor dari Excel</button>`:`<div class="note">Hanya owner yang bisa mengubah harga dan stok.</div>`}`;
 }
 const BIK={
   jual:'<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
