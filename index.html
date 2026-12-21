@@ -759,9 +759,11 @@ function updTile(k){
 }
 function readCo(){ui.co={plat:$('#c-plat')?.value??ui.co.plat,nama:$('#c-nama')?.value??ui.co.nama,wa:$('#c-wa')?.value??ui.co.wa}}
 function rb(n){return 'Rp'+Math.abs(n).toLocaleString('id-ID')}
+const fmtN=v=>{const d=String(v??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d?Number(d).toLocaleString('id-ID'):''};
+document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('[data-money]'))return;const f=fmtN(el.value);if(el.value!==f){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(_){}}});
 function tunaiHtml(t,id){
   const q=[...new Set([t,...[10000,20000,50000,100000,200000].filter(x=>x>t)])].slice(0,4);
-  return `<div class="tunai"><div class="field"><label for="${id}">Uang diterima</label><input id="${id}" class="uang" inputmode="numeric" value="${esc(ui.uang)}" placeholder="${t}"></div>
+  return `<div class="tunai"><div class="field"><label for="${id}">Uang diterima</label><input id="${id}" class="uang" data-money inputmode="numeric" autocomplete="off" value="${fmtN(ui.uang)}" placeholder="${fmtN(t)}"></div>
   <div class="kbox" id="kemb"></div>
   <div class="qa">${q.map((x,k)=>`<button class="chip" data-act="quang" data-v="${x}">${k===0?'Uang pas':rp(x)}</button>`).join('')}</div></div>`;
 }
@@ -783,7 +785,7 @@ function sCheckout(keep){
   <div class="field wide"><label for="c-wa">Nomor WhatsApp</label><input id="c-wa" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="${esc(ui.co.wa)}"></div>
   </div>
   <button class="btn pri full" data-act="cbayar">${ui.metode==='Bon'?'Catat sebagai bon':'Bayar'} ${rp(t)}</button></div>`,keep,false,true);
-  const u=$('#c-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value;updKembali()});updKembali()}
+  const u=$('#c-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value.replace(/\D/g,'');updKembali()});updKembali()}
 }
 function vAntrean(){
   const aktif=S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status));
@@ -1184,7 +1186,7 @@ function sOrder(id){
   if((o.status==='lunas'||o.status==='bon')&&!isOwner())h+=`<div class="note">Hanya owner yang bisa membatalkan transaksi yang sudah dibayar.</div>`;
   openSheet(h,was);
   const f=$('#f-q');if(f)f.addEventListener('input',e=>{ui.q=e.target.value;$('#chips').innerHTML=chipsHtml()});
-  const u=$('#f-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value;updKembali()});updKembali()}
+  const u=$('#f-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value.replace(/\D/g,'');updKembali()});updKembali()}
 }
 function chipsHtml(){
   const src=ui.addSeg==='jasa'?S.jasa:S.parts.filter(p=>p.stok>0);
@@ -1316,8 +1318,8 @@ function sPart(id){
   openSheet(`<h2>${p?esc(p.nama):'Sparepart baru'}</h2>
   <div class="field"><label for="p-nama">Nama</label><input id="p-nama" value="${esc(p?.nama)}" ${ro?'disabled':''}></div>
   <div class="field"><label for="p-kat">Kategori (opsional)</label><input id="p-kat" list="kat-list" autocomplete="off" placeholder="mis. Ban, Oli" value="${esc(p?.kategori)}" ${ro?'disabled':''}>${katOpts()}</div>
-  <div class="field"><label for="p-harga">Harga jual</label><input id="p-harga" inputmode="numeric" value="${p?.harga??''}" ${ro?'disabled':''}></div>
-  ${ro?'':`<div class="field"><label for="p-modal">Harga modal</label><input id="p-modal" inputmode="numeric" value="${p?(S.modal[p.id]??0):''}"></div>`}
+  <div class="field"><label for="p-harga">Harga jual</label><input id="p-harga" data-money inputmode="numeric" value="${fmtN(p?.harga)}" ${ro?'disabled':''}></div>
+  ${ro?'':`<div class="field"><label for="p-modal">Harga modal</label><input id="p-modal" data-money inputmode="numeric" value="${p?fmtN(S.modal[p.id]??0):''}"></div>`}
   <div class="field"><label for="p-stok">Stok (pcs)</label><input id="p-stok" inputmode="numeric" value="${p?.stok??0}" ${ro?'disabled':''}></div>
   <div class="field"><label for="p-min">Batas stok menipis</label><input id="p-min" inputmode="numeric" value="${p?.min_stok??3}" ${ro?'disabled':''}></div>
   ${ro?'<div class="note">Hanya owner yang bisa mengubah.</div>':`<button class="btn pri full" data-act="savepart" data-v="${id||''}">Simpan</button>${id?`<button class="btn dng full" style="margin-top:10px" data-act="hapusitem" data-v="part:${id}">Hapus sparepart</button>`:''}`}`);
@@ -1340,7 +1342,7 @@ function sJasa(id){
   openSheet(`<h2>${j?esc(j.nama):'Jasa baru'}</h2>
   <div class="field"><label for="j-nama">Nama jasa</label><input id="j-nama" value="${esc(j?.nama)}" ${isOwner()?'':'disabled'}></div>
   <div class="field"><label for="j-kat">Kategori (opsional)</label><input id="j-kat" list="kat-list" autocomplete="off" placeholder="mis. Servis, Ban" value="${esc(j?.kategori)}" ${isOwner()?'':'disabled'}>${katOpts()}</div>
-  <div class="field"><label for="j-harga">Harga</label><input id="j-harga" inputmode="numeric" value="${j?.harga??''}" ${isOwner()?'':'disabled'}></div>
+  <div class="field"><label for="j-harga">Harga</label><input id="j-harga" data-money inputmode="numeric" value="${fmtN(j?.harga)}" ${isOwner()?'':'disabled'}></div>
   ${isOwner()?`<button class="btn pri full" data-act="savejasa" data-v="${id||''}">Simpan</button>${id?`<button class="btn dng full" style="margin-top:10px" data-act="hapusitem" data-v="jasa:${id}">Hapus jasa</button>`:''}`:'<div class="note">Hanya owner yang bisa mengubah.</div>'}`);
 }
 
@@ -1388,7 +1390,7 @@ const A={
   checkout(){if(cartCount())sCheckout()},
   cinc(k){readCo();A.tap(k);sCheckout(true)},
   cdec(k){readCo();A.dec(k);if(cartCount())sCheckout(true);else closeSheet()},
-  quang(v){ui.uang=String(v);const i=$('#c-uang')||$('#f-uang');if(i)i.value=v;updKembali()},
+  quang(v){ui.uang=String(v);const i=$('#c-uang')||$('#f-uang');if(i)i.value=fmtN(v);updKembali()},
   cmetode(v){readCo();ui.metode=v;sCheckout(true)},
   async cbayar(){
     readCo();const its=cartItems();if(!its.length)return;
