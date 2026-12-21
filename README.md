@@ -8,8 +8,8 @@ Aplikasi kasir bengkel motor berbentuk PWA (HTML + manifest + service worker, ta
 - Tampilan HP dan laptop
 
 ## Akun
-Akun dibuat dari dashboard Supabase (Authentication, Users, Add user). Akun pertama otomatis jadi Owner, akun berikutnya Kasir.
-Matikan pendaftaran mandiri (Authentication, Sign In / Providers, Allow new users to sign up) setelah akun dibuat.
+Owner daftar sendiri di aplikasi (tab Daftar). Pendaftaran hanya berhasil sekali, selama belum ada owner.
+Owner lalu membuat akun kasir di menu Kasir. Pendaftaran umum ditutup di database, jadi tidak ada langkah di dashboard Supabase.
 
 ## Mengubah header struk
 Edit konstanta `BENGKEL` di bagian atas script `index.html`.
