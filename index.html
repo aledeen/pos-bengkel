@@ -116,12 +116,14 @@ button.card:active{transform:scale(.99)}
 .jt.on .jmain{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .jt.habis .jmain{opacity:.45}
 
+.qchip{border:0;background:transparent;color:var(--accent);font-weight:700;font-size:14px;padding:8px 6px;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+.qchip b{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-size:12px;text-align:center;text-decoration:none;padding:0 5px;margin-left:2px}
 .cara{margin:6px 0 16px;padding-left:20px;line-height:1.7}
 .qty{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .mn{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .bdg{min-width:36px;height:36px;border-radius:18px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;padding:0 10px}
-#view.pos{padding-bottom:150px}
-.cartbar{position:absolute;left:10px;right:10px;bottom:70px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:10px 12px 10px 16px;align-items:center;justify-content:space-between;gap:12px}
+
+.cartbar{flex:none;margin:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;align-items:center;justify-content:space-between;gap:12px}
 .cb-n{font-size:13px;color:var(--mute)}
 .cb-t{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1.1}
 .cartbar .btn{padding:13px 22px;font-size:16px}
@@ -208,8 +210,9 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   .nav button[aria-current="page"]{background:var(--card);border:1px solid var(--line)}
   .nav button{font-size:15px}
   .nav #nav-set,.nav #nav-antrean{display:flex}
-  .cartbar{position:fixed;left:262px;right:auto;width:min(620px,calc(100vw - 300px));bottom:20px}
+  .cartbar{position:fixed;left:262px;right:auto;width:min(620px,calc(100vw - 300px));bottom:20px;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:10px 12px 10px 16px}
   #view.pos{padding-bottom:120px}
+  .qchip{display:none}
   .grid.pos{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
   .gear{display:none}
   .navfoot{display:block;margin-top:auto;padding:14px 4px 4px;border-top:1px solid var(--line)}
@@ -234,10 +237,10 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 
 <header class="top">
   <div class="brand" id="brand">POS Bengkel</div>
-  <div class="tools"><button class="gear" id="qbtn" data-act="tab" data-v="antrean" aria-label="Antrean motor"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="qn" id="qn" hidden></span></button>
-  <button class="gear" id="gear" data-act="tab" data-v="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
+  <div class="tools"><button class="gear" id="gear" data-act="tab" data-v="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </header>
 <main id="view"></main>
+<div class="cartbar" id="cartbar" style="display:none"><div><div class="cb-n" id="cb-n"></div><div class="cb-t" id="cb-t"></div></div><button class="btn pri" id="cb-go" data-act="checkout">Checkout</button></div>
 <nav class="nav" id="nav" aria-label="Menu utama">
   <button id="nav-jual" data-act="tab" data-v="jual"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Kasir</button>
   <button id="nav-antrean" data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
@@ -247,7 +250,6 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   <button id="nav-set" data-act="tab" data-v="pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan</button>
   <div class="navfoot"><div class="me"><span class="av" id="av"></span><div id="who" class="whoin"></div></div><div class="row"><button class="btn" data-act="tema" id="tema-btn"></button><button class="btn dng" data-act="logout">Keluar</button></div></div>
 </nav>
-<div class="cartbar" id="cartbar" style="display:none"><div><div class="cb-n" id="cb-n"></div><div class="cb-t" id="cb-t"></div></div><button class="btn pri" id="cb-go" data-act="checkout">Checkout</button></div>
 <div id="printarea" aria-hidden="true"></div>
 <div id="login"></div>
 <div id="scrim" data-act="close"></div>
@@ -389,8 +391,6 @@ function render(){
   if(!S.me)return;
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===ui.tab?'page':'false'));
   $('#gear').setAttribute('aria-pressed',String(ui.tab==='pengaturan'));
-  $('#qbtn').setAttribute('aria-pressed',String(ui.tab==='antrean'));
-  {const n=S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status)).length;const q=$('#qn');q.textContent=n>99?'99+':n;q.hidden=!n}
   $('#brand').textContent=bk().nama;
   const nmU=S.me.nama||'Pengguna';
   $('#av').textContent=nmU.trim().charAt(0).toUpperCase()||'?';
@@ -438,9 +438,10 @@ function jlist(){
   if(!J.length&&!P.length)return `<div class="lock" style="grid-column:1/-1">${(S.jasa.length||S.parts.length)?'Tidak ada yang cocok.':'Belum ada jasa atau sparepart. Owner bisa menambahkannya di menu Stok.'}</div>`;
   return J.map(x=>jtile('jasa',x)).join('')+P.map(x=>jtile('part',x)).join('');
 }
+const nAntri=()=>S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status)).length;
 function vJual(){
   return `<div class="field" style="margin-bottom:10px"><input id="j-in" type="search" placeholder="Cari jasa atau sparepart" value="${esc(ui.kq)}" aria-label="Cari"></div>
-  <div class="chips" style="margin-bottom:14px">${[['semua','Semua'],['jasa','Jasa'],['part','Sparepart']].map(([k,l])=>`<button class="chip" data-act="jseg" data-v="${k}" aria-pressed="${ui.kseg===k}">${l}</button>`).join('')}</div>
+  <div class="chips" style="margin-bottom:14px">${[['semua','Semua'],['jasa','Jasa'],['part','Sparepart']].map(([k,l])=>`<button class="chip" data-act="jseg" data-v="${k}" aria-pressed="${ui.kseg===k}">${l}</button>`).join('')}<button class="qchip" data-act="tab" data-v="antrean">Antrean${nAntri()?' <b>'+nAntri()+'</b>':''}</button></div>
   <div class="grid pos" id="jlist">${jlist()}</div>`;
 }
 function updBar(){
