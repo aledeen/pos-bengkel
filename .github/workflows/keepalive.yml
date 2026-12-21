@@ -1,0 +1,17 @@
+# Memanggil Supabase seminggu dua kali supaya proyek paket gratis tidak dijeda karena sepi.
+# Kunci di bawah adalah kunci anon yang memang publik (sama dengan yang ada di index.html).
+name: keepalive
+on:
+  schedule:
+    - cron: '17 3 * * 1,4'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Panggil Supabase
+        run: |
+          curl -fsS -X POST "https://bghzemxcxkxkbraznggv.supabase.co/rest/v1/rpc/ping" \
+            -H "apikey: ${ANON}" -H "Authorization: Bearer ${ANON}" -H "Content-Type: application/json" -d '{}'
+        env:
+          ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnaHplbXhjeGt4a2JyYXpuZ2d2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzU1NDYsImV4cCI6MjExMzQxMTU0Nn0.XaPrx2dcYdYoW4xnGSd3SNxx7TU4DzurAEzfe81njXo

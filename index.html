@@ -44,6 +44,12 @@ button{cursor:pointer}
 .tile-b strong:last-child{margin-top:auto}
 .tile-b .big{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1}
 .tile-b .big small{font-size:14px;font-weight:600;color:var(--mute)}
+#printarea{display:none}
+@media print{
+  body>*:not(#printarea){display:none!important}
+  #printarea{display:block;width:58mm;font:11px/1.25 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;color:#000}
+  @page{margin:2mm}
+}
 </style>
 </head>
 <body>
@@ -63,7 +69,7 @@ button{cursor:pointer}
 .nav button{border:0;background:transparent;padding:10px 4px 9px;font-weight:600;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
 .nav button[hidden]{display:none}
 .nav.kasir{grid-template-columns:repeat(2,1fr)}
-.nav.owner{grid-template-columns:repeat(4,1fr)}
+.nav.owner{grid-template-columns:repeat(5,1fr)}
 .nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-current="page"]{color:var(--accent)}
 h2{font-family:var(--f-display);font-size:26px;margin:0 0 10px;letter-spacing:.01em;text-wrap:balance}
@@ -152,7 +158,7 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 </style>
 
 <header class="top">
-  <div class="brand">Maju Motor<small>Kasir bengkel motor</small></div>
+  <div class="brand" id="brand">Kasir Bengkel<small>Kasir bengkel motor</small></div>
   <div class="who"><span id="who"></span><button class="out" data-act="logout">Keluar</button></div>
 </header>
 <main id="view"></main>
@@ -161,7 +167,9 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
   <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ringkasan</button>
   <button id="nav-kasir" data-act="tab" data-v="kasir"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .6 3 2.6 3 5.5"/></svg>Kasir</button>
+  <button id="nav-set" data-act="tab" data-v="pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Atur</button>
 </nav>
+<div id="printarea" aria-hidden="true"></div>
 <div id="login"></div>
 <div id="scrim" data-act="close"></div>
 <div id="sheet" role="dialog" aria-modal="true"></div>
@@ -175,7 +183,10 @@ const SB_URL='https://bghzemxcxkxkbraznggv.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnaHplbXhjeGt4a2JyYXpuZ2d2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzU1NDYsImV4cCI6MjExMzQxMTU0Nn0.XaPrx2dcYdYoW4xnGSd3SNxx7TU4DzurAEzfe81njXo';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 /* Header struk. Ganti nama, alamat, dan telepon sesuai bengkel. */
-const BENGKEL={nama:'MAJU MOTOR',alamat:'',telp:''};
+const BK0={nama:'Bengkel Motor',alamat:'',telp:''};
+const bk=()=>S.bengkel||BK0;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,7 +195,7 @@ const jam=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-di
 const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
-let S={kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
+let S={bengkel:null,kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
 let ui={authTab:'masuk',loginRole:(()=>{try{return localStorage.getItem('login-role')==='kasir'?'kasir':'owner'}catch(e){return 'owner'}})(),sqA:'',sqS:'',tab:'antrean',filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
@@ -196,13 +207,15 @@ const ok=r=>{if(r.error)throw r.error;return r.data};
 /* ---------- data ---------- */
 async function loadAll(){
   const since=new Date(Date.now()-7*864e5).toISOString();
-  const [j,p,m,o]=await Promise.all([
+  const [j,p,m,o,pg]=await Promise.all([
     sb.from('jasa').select('id,nama,harga').eq('aktif',true).order('nama'),
     sb.from('parts').select('id,nama,harga,stok,min_stok').eq('aktif',true).order('nama'),
     sb.from('mekanik').select('nama').eq('aktif',true).order('nama'),
     sb.from('orders').select('id,plat,nama,keluhan,mekanik,status,metode,created_at,order_items(id,tipe,ref_id,nama,harga,qty)')
-      .or(`status.in.(antri,dikerjakan,selesai),created_at.gte.${since}`).order('created_at',{ascending:false})
+      .or(`status.in.(antri,dikerjakan,selesai),created_at.gte.${since}`).order('created_at',{ascending:false}),
+    sb.from('pengaturan').select('nama,alamat,telp').maybeSingle()
   ]);
+  S.bengkel=ok(pg)||BK0;lsSet('bengkel-nama',S.bengkel.nama);
   S.jasa=ok(j);S.parts=ok(p);S.mekanik=ok(m).map(x=>x.nama);
   S.orders=ok(o).map(x=>({...x,t:Date.parse(x.created_at),items:(x.order_items||[]).map(i=>({id:i.id,t:i.tipe,ref:i.ref_id,nama:i.nama,harga:i.harga,qty:i.qty})).sort((a,b)=>a.t.localeCompare(b.t)||a.nama.localeCompare(b.nama))}));
   if(isOwner()){
@@ -229,7 +242,7 @@ function showLogin(msg){
   S.me=null;unsubscribe();closeSheet();
   $('#view').innerHTML='';$('#who').textContent='';
   const l=$('#login');l.classList.add('on');
-  l.innerHTML=`<div class="lbox"><div class="brand" style="color:var(--ink);font-size:34px">Maju Motor<small style="color:var(--mute)">Kasir bengkel motor</small></div>
+  l.innerHTML=`<div class="lbox"><div class="brand" style="color:var(--ink);font-size:34px">${esc(lsGet('bengkel-nama')||'Kasir Bengkel')}<small style="color:var(--mute)">Kasir bengkel motor</small></div>
   <div class="atabs" role="group" aria-label="Masuk atau daftar">
     <button data-act="atab" data-v="masuk" aria-pressed="${ui.authTab==='masuk'}">Masuk</button>
     <button data-act="atab" data-v="daftar" aria-pressed="${ui.authTab==='daftar'}">Daftar</button>
@@ -272,12 +285,13 @@ async function boot(){
 function render(){
   if(!S.me)return;
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===ui.tab?'page':'false'));
+  $('#brand').innerHTML=esc(bk().nama)+'<small>Kasir bengkel motor</small>';
   $('#who').textContent=(S.me.nama||'Pengguna')+' · '+(isOwner()?'Owner':'Kasir');
-  $('#nav-ring').hidden=!isOwner();$('#nav-kasir').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
-  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='kasir'))ui.tab='antrean';
+  $('#nav-ring').hidden=!isOwner();$('#nav-kasir').hidden=!isOwner();$('#nav-set').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
+  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='kasir'||ui.tab==='pengaturan'))ui.tab='antrean';
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
-    :ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='kasir'?vKasir():vRingkasan();
+    :ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='kasir'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
   const si=$('#s-in');
   if(si)si.addEventListener('input',e=>{if(ui.tab==='antrean'){ui.sqA=e.target.value;$('#list').innerHTML=antreanList()}else{ui.sqS=e.target.value;$('#list').innerHTML=stokList()}});
 }
@@ -371,6 +385,19 @@ function vKasir(){
     <div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-act="kasirpass" data-v="${x.id}">Ganti password</button><button class="btn dng" style="flex:1" data-act="kasirdel" data-v="${x.id}">Hapus</button></div></div>`).join(''):'<div class="mute" style="margin-bottom:12px">Belum ada akun kasir.</div>'}
   <button class="btn pri full" data-act="kasirnew" style="margin-top:6px">+ Tambah kasir</button>`;
 }
+function vPengaturan(){
+  if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Hanya owner yang bisa mengubah pengaturan.</div>`;
+  const B=bk();
+  return `<h2>Pengaturan bengkel</h2>
+  <div class="note">Nama, alamat, dan telepon ini tampil di bagian atas aplikasi dan di struk.</div>
+  <div class="field"><label for="b-nama">Nama bengkel</label><input id="b-nama" maxlength="60" value="${esc(B.nama)}"></div>
+  <div class="field"><label for="b-alamat">Alamat (boleh kosong)</label><input id="b-alamat" maxlength="120" value="${esc(B.alamat)}"></div>
+  <div class="field"><label for="b-telp">Nomor telepon (boleh kosong)</label><input id="b-telp" inputmode="tel" maxlength="30" value="${esc(B.telp)}"></div>
+  <button class="btn pri full" data-act="savebk">Simpan</button>
+  <h2 style="margin-top:26px">Printer struk</h2>
+  <div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak lewat aplikasi printer" di struk.</div>
+  <button class="btn full" data-act="bttest">Tes cetak</button>`;
+}
 function sKasirNew(){
   openSheet(`<h2>Tambah kasir</h2>
   <div class="field"><label for="k-nama">Nama kasir</label><input id="k-nama" autocomplete="off"></div>
@@ -453,9 +480,9 @@ function payHtml(o){
 }
 function updKembali(o){const k=$('#kemb');if(!k)return;const u=parseInt(ui.uang)||0;k.textContent=u?(u>=total(o)?'Kembalian '+rp(u-total(o)):'Kurang '+rp(total(o)-u)):''}
 function strukText(o){
-  const L=[BENGKEL.nama];
-  if(BENGKEL.alamat)L.push(BENGKEL.alamat);
-  if(BENGKEL.telp)L.push(BENGKEL.telp);
+  const B=bk(),L=[B.nama];
+  if(B.alamat)L.push(B.alamat);
+  if(B.telp)L.push(B.telp);
   L.push('--------------------------------',new Date(o.t).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+jam(o.t),'Plat: '+(o.plat||'-')+(o.nama?'  ('+o.nama+')':''),'--------------------------------');
   o.items.forEach(i=>L.push(i.nama+'\n   '+i.qty+' x '+rp(i.harga)+'  = '+rp(i.qty*i.harga)));
   L.push('--------------------------------','TOTAL  '+rp(total(o)),'Bayar  '+(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':''),'','Terima kasih. Hati-hati di jalan!');
@@ -463,7 +490,62 @@ function strukText(o){
 }
 function strukHtml(o){
   return `<h3 style="margin-top:6px">Struk</h3><pre class="struk">${esc(strukText(o))}</pre>
-  <div class="row" style="margin-bottom:12px"><button class="btn pri" style="flex:1" data-act="wa" data-v="${o.id}">Salin untuk WhatsApp</button><button class="btn" style="flex:1" data-act="bt">Cetak Bluetooth</button></div>`;
+  <div class="row" style="margin-bottom:8px"><button class="btn pri" style="flex:1" data-act="wa" data-v="${o.id}">Salin untuk WhatsApp</button><button class="btn" style="flex:1" data-act="bt" data-v="${o.id}">Cetak Bluetooth</button></div>
+  <button class="btn full" style="margin-bottom:12px" data-act="cetak" data-v="${o.id}">Cetak lewat aplikasi printer</button>`;
+}
+
+/* ---------- cetak: ESC/POS lewat Bluetooth LE ---------- */
+const PW=32; /* lebar kertas 58 mm = 32 karakter */
+const ascii=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'?');
+const lr=(l,r)=>{l=ascii(l);r=ascii(r);const sp=PW-l.length-r.length;return sp>=1?l+' '.repeat(sp)+r:l+'\n'+' '.repeat(Math.max(0,PW-r.length))+r};
+const wrap=t=>{t=ascii(t);const out=[];while(t.length>PW){let k=t.lastIndexOf(' ',PW);if(k<8)k=PW;out.push(t.slice(0,k).trimEnd());t=t.slice(k).trimStart()}out.push(t);return out};
+function escpos(o){
+  const B=bk(),E=[],cmd=a=>E.push(...a),txt=t=>{for(const c of ascii(t)+'\n')E.push(c.charCodeAt(0))};
+  const line='-'.repeat(PW);
+  cmd([0x1b,0x40,0x1b,0x61,1,0x1b,0x45,1]);wrap(B.nama.toUpperCase()).forEach(txt);cmd([0x1b,0x45,0]);
+  if(B.alamat)wrap(B.alamat).forEach(txt);
+  if(B.telp)txt(B.telp);
+  cmd([0x1b,0x61,0]);txt(line);
+  txt(new Date(o.t).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+jam(o.t));
+  wrap('Plat: '+(o.plat||'-')+(o.nama?' ('+o.nama+')':'')).forEach(txt);txt(line);
+  o.items.forEach(i=>{wrap(i.nama).forEach(txt);txt(lr('  '+i.qty+' x '+rp(i.harga),rp(i.qty*i.harga)))});
+  txt(line);cmd([0x1b,0x45,1]);txt(lr('TOTAL',rp(total(o))));cmd([0x1b,0x45,0]);
+  txt(lr('Bayar',(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':'')));
+  cmd([0x1b,0x61,1]);txt('');txt('Terima kasih.');txt('Hati-hati di jalan!');cmd([0x0a,0x0a,0x0a,0x0a,0x1b,0x61,0]);
+  return new Uint8Array(E);
+}
+const BT={dev:null,ch:null};
+const BT_SVC=['000018f0-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000ff00-0000-1000-8000-00805f9b34fb','49535343-fe7d-4ae5-8fa9-9fafd205e455','e7810a71-73ae-499d-8c15-faa9aef0c3f2'];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function btConnect(){
+  if(!navigator.bluetooth)throw new Error('Browser ini belum mendukung Bluetooth. Pakai Chrome di Android.');
+  if(BT.ch&&BT.dev?.gatt?.connected)return BT.ch;
+  if(!BT.dev){
+    BT.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SVC});
+    BT.dev.addEventListener('gattserverdisconnected',()=>{BT.ch=null});
+  }
+  const srv=await BT.dev.gatt.connect();
+  for(const sv of await srv.getPrimaryServices()){
+    const c=(await sv.getCharacteristics()).find(x=>x.properties.write||x.properties.writeWithoutResponse);
+    if(c){BT.ch=c;return c}
+  }
+  BT.dev=null;
+  throw new Error('Printer ini tidak bisa dipakai langsung dari browser. Pakai tombol "Cetak lewat aplikasi printer".');
+}
+async function btSend(bytes){
+  try{
+    const c=await btConnect();
+    for(let i=0;i<bytes.length;i+=20){
+      const part=bytes.slice(i,i+20);
+      if(c.properties.writeWithoutResponse)await c.writeValueWithoutResponse(part);else await c.writeValue(part);
+      await sleep(12);
+    }
+  }catch(e){
+    BT.ch=null;
+    if(e&&e.name==='NotFoundError')throw new Error('Pilih printer dulu untuk mencetak.');
+    if(e&&e.name==='NetworkError'){BT.dev=null;throw new Error('Gagal tersambung ke printer. Pastikan printer menyala dan dekat, lalu coba lagi.')}
+    throw e;
+  }
 }
 function sPart(id){
   const p=id?S.parts.find(x=>x.id===id):null;ui.sheet={k:'part',id};
@@ -592,7 +674,16 @@ const A={
   async lunasi(v){ok(await sb.rpc('lunasi_bon',{p_order:v}));await reload();toast('Bon dilunasi.')},
   async void(v){ok(await sb.rpc('void_order',{p_order:v}));await reload();toast('Transaksi dibatalkan, stok dikembalikan.')},
   wa(v){const t=strukText(getO(v));(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Struk disalin. Tempel di WhatsApp.')).catch(()=>toast('Salin manual dari kotak struk di atas.'))},
-  bt(){toast('Cetak ke printer Bluetooth menyusul di fase 2.')},
+  async bt(v){const o=getO(v);if(!o)return;await btSend(escpos(o));toast('Struk dikirim ke printer.')},
+  async bttest(){await btSend(escpos({t:Date.now(),plat:'B 1234 XYZ',nama:'Tes cetak',metode:'Tunai',status:'lunas',items:[{nama:'Ganti oli',harga:15000,qty:1},{nama:'Oli mesin 0.8 L',harga:55000,qty:2}]}));toast('Tes dikirim ke printer.')},
+  cetak(v){const o=getO(v);if(!o)return;$('#printarea').textContent=strukText(o);window.print()},
+  async savebk(){
+    const nama=$('#b-nama').value.trim(),alamat=$('#b-alamat').value.trim(),telp=$('#b-telp').value.trim();
+    if(!nama){toast('Isi nama bengkel.');return}
+    const r=ok(await sb.from('pengaturan').update({nama,alamat,telp}).eq('id',true).select('nama,alamat,telp'));
+    if(!r.length)throw new Error('Tidak bisa menyimpan. Pastikan masuk sebagai owner.');
+    S.bengkel=r[0];lsSet('bengkel-nama',nama);render();toast('Tersimpan.');
+  },
   part(v){sPart(v||null)},
   async savepart(v){
     const nama=$('#p-nama').value.trim(),harga=num('#p-harga');
