@@ -457,6 +457,22 @@ body.home .top{display:none}
 .rpsec h3{font-size:22px}
 .rpitem{padding:14px 16px}
 .rpgrid1{max-width:620px}
+#sheet h3{margin:18px 0 8px;font-size:20px}
+.cilist{background:var(--bg);border-radius:14px;padding:2px 14px;margin:6px 0 12px}
+.cilist .ci:last-child{border-bottom:0}
+.totbox{display:flex;justify-content:space-between;align-items:center;background:#16191c;color:#fff;border-radius:16px;padding:14px 18px}
+.totbox span{font-size:16px;color:rgba(255,255,255,.75)}
+.totbox b{font-family:var(--f-display);font-size:34px;font-weight:700}
+.pm4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pm4 button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 4px;font-weight:700;font-size:15px}
+.pm4 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tunai .field input.uang{font-family:var(--f-display);font-size:28px;font-weight:700;padding:12px 14px}
+.qa{display:flex;gap:8px;flex-wrap:wrap;margin:-2px 0 12px}
+.kbox{display:flex;justify-content:space-between;align-items:center;border-radius:14px;padding:14px 18px;background:var(--idle-bg);color:var(--mute)}
+.kbox span{font-size:16px;font-weight:600}
+.kbox b{font-family:var(--f-display);font-size:32px;font-weight:700}
+.kbox.ok{background:var(--ok-bg);color:var(--ok)}
+.kbox.kurang{background:var(--bad-bg);color:var(--bad)}
 </style>
 
 <header class="top">
@@ -675,21 +691,32 @@ function updTile(k){
   updBar();
 }
 function readCo(){ui.co={plat:$('#c-plat')?.value??ui.co.plat,nama:$('#c-nama')?.value??ui.co.nama,wa:$('#c-wa')?.value??ui.co.wa}}
-function updKembaliC(){const k=$('#kemb');if(!k)return;const t=cartTotal(),u=parseInt(ui.uang)||0;k.textContent=u?(u>=t?'Kembalian '+rp(u-t):'Kurang '+rp(t-u)):''}
+function rb(n){return 'Rp'+Math.abs(n).toLocaleString('id-ID')}
+function tunaiHtml(t,id){
+  const q=[...new Set([t,...[10000,20000,50000,100000,200000].filter(x=>x>t)])].slice(0,4);
+  return `<div class="tunai"><div class="field"><label for="${id}">Uang diterima</label><input id="${id}" class="uang" inputmode="numeric" value="${esc(ui.uang)}" placeholder="${t}"></div>
+  <div class="qa">${q.map((x,k)=>`<button class="chip" data-act="quang" data-v="${x}">${k===0?'Uang pas':rp(x)}</button>`).join('')}</div>
+  <div class="kbox" id="kemb"></div></div>`;
+}
+function updKembali(){const k=$('#kemb');if(!k)return;const t=ui.payT||0,u=parseInt(ui.uang)||0;
+  k.className='kbox'+(u?(u>=t?' ok':' kurang'):'');
+  k.innerHTML=u?(u>=t?`<span>Kembalian</span><b>${rp(u-t)}</b>`:`<span>Kurang</span><b>${rp(t-u)}</b>`):`<span>Kembalian</span><b>—</b>`}
 function sCheckout(keep){
   const its=cartItems(),t=cartTotal();ui.sheet={k:'checkout'};
+  ui.payT=t;
   openSheet(`<h2>Checkout</h2>
-  ${its.map(i=>`<div class="ci"><div class="ci-top"><span class="ci-nm">${esc(i.nama)}</span><strong class="ci-sub">${rp(i.harga*i.qty)}</strong></div><div class="ci-bot"><span class="mute">${rp(i.harga)} × ${i.qty}</span><div class="q"><button data-act="cdec" data-v="${i.k}" aria-label="Kurangi ${esc(i.nama)}">−</button><span class="qv">${i.qty}</span><button data-act="cinc" data-v="${i.k}" aria-label="Tambah ${esc(i.nama)}">+</button></div></div></div>`).join('')}
-  <div class="tot"><span>Total</span><span>${rp(t)}</span></div>
+  <div class="cilist">${its.map(i=>`<div class="ci"><div class="ci-top"><span class="ci-nm">${esc(i.nama)}</span><strong class="ci-sub">${rp(i.harga*i.qty)}</strong></div><div class="ci-bot"><span class="mute">${rp(i.harga)} × ${i.qty}</span><div class="q"><button data-act="cdec" data-v="${i.k}" aria-label="Kurangi ${esc(i.nama)}">−</button><span class="qv">${i.qty}</span><button data-act="cinc" data-v="${i.k}" aria-label="Tambah ${esc(i.nama)}">+</button></div></div></div>`).join('')}</div>
+  <div class="totbox"><span>Total</span><b>${rp(t)}</b></div>
+  <h3>Pembayaran</h3>
+  <div class="pm4">${['Tunai','Transfer','QRIS','Bon'].map(m=>`<button data-act="cmetode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
+  ${ui.metode==='Tunai'?tunaiHtml(t,'c-uang'):''}
+  ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`:''}
+  <h3>Pelanggan</h3>
   <div class="field"><label for="c-plat">Plat nomor (opsional)</label><input id="c-plat" placeholder="B 1234 ABC" autocapitalize="characters" value="${esc(ui.co.plat)}"></div>
   <div class="field"><label for="c-nama">Nama pelanggan${ui.metode==='Bon'?' (wajib untuk bon)':' (opsional)'}</label><input id="c-nama" value="${esc(ui.co.nama)}"></div>
   <div class="field"><label for="c-wa">Nomor WhatsApp (opsional)</label><input id="c-wa" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="${esc(ui.co.wa)}"></div>
-  <h3 style="margin-top:6px">Pembayaran</h3>
-  <div class="chips" style="margin-bottom:10px">${['Tunai','Transfer','QRIS','Bon'].map(m=>`<button class="chip" data-act="cmetode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
-  ${ui.metode==='Tunai'?`<div class="field"><label for="c-uang">Uang diterima</label><input id="c-uang" inputmode="numeric" value="${esc(ui.uang)}" placeholder="${t}"><div class="mute" id="kemb"></div></div>`:''}
-  ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`:''}
   <button class="btn pri full" data-act="cbayar">${ui.metode==='Bon'?'Catat sebagai bon':'Bayar'} ${rp(t)}</button>`,keep);
-  const u=$('#c-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value;updKembaliC()});updKembaliC()}
+  const u=$('#c-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value;updKembali()});updKembali()}
 }
 function vAntrean(){
   const aktif=S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status));
@@ -1093,7 +1120,7 @@ function sOrder(id){
   if((o.status==='lunas'||o.status==='bon')&&!isOwner())h+=`<div class="note">Hanya owner yang bisa membatalkan transaksi yang sudah dibayar.</div>`;
   openSheet(h,was);
   const f=$('#f-q');if(f)f.addEventListener('input',e=>{ui.q=e.target.value;$('#chips').innerHTML=chipsHtml()});
-  const u=$('#f-uang');if(u)u.addEventListener('input',e=>{ui.uang=e.target.value;updKembali(o)});
+  const u=$('#f-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value;updKembali()});updKembali()}
 }
 function chipsHtml(){
   const src=ui.addSeg==='jasa'?S.jasa:S.parts.filter(p=>p.stok>0);
@@ -1102,15 +1129,14 @@ function chipsHtml(){
   return r.length?r.map(x=>`<button class="chip" data-act="add" data-v="${x.id}">${esc(x.nama)} · ${rp(x.harga)}</button>`).join(''):'<span class="mute">Tidak ketemu. Tekan + Baru untuk menambah.</span>';
 }
 function payHtml(o){
-  const t=total(o);
+  const t=total(o);ui.payT=t;
   return `<h3 style="margin-top:6px">Pembayaran</h3>
-  <div class="chips" style="margin-bottom:10px">${['Tunai','Transfer','QRIS','Bon'].map(m=>`<button class="chip" data-act="metode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
-  ${ui.metode==='Tunai'?`<div class="field"><label for="f-uang">Uang diterima</label><input id="f-uang" inputmode="numeric" value="${esc(ui.uang)}" placeholder="${t}"><div class="mute" id="kemb"></div></div>`:''}
+  <div class="pm4">${['Tunai','Transfer','QRIS','Bon'].map(m=>`<button data-act="metode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
+  ${ui.metode==='Tunai'?tunaiHtml(t,'f-uang'):''}
   ${ui.metode==='Bon'?`<div class="field"><label for="f-bon">Nama pelanggan (wajib untuk bon)</label><input id="f-bon" value="${esc(o.nama)}"></div>`:''}
   ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`:''}
   <button class="btn pri full" data-act="pay" data-v="${o.id}">${ui.metode==='Bon'?'Catat sebagai bon':'Bayar'} ${rp(t)}</button>`;
 }
-function updKembali(o){const k=$('#kemb');if(!k)return;const u=parseInt(ui.uang)||0;k.textContent=u?(u>=total(o)?'Kembalian '+rp(u-total(o)):'Kurang '+rp(total(o)-u)):''}
 function strukText(o){
   const B=bk(),L=[B.nama];
   if(B.alamat)L.push(B.alamat);
@@ -1280,6 +1306,7 @@ const A={
   checkout(){if(cartCount())sCheckout()},
   cinc(k){readCo();A.tap(k);sCheckout(true)},
   cdec(k){readCo();A.dec(k);if(cartCount())sCheckout(true);else closeSheet()},
+  quang(v){ui.uang=String(v);const i=$('#c-uang')||$('#f-uang');if(i)i.value=v;updKembali()},
   cmetode(v){readCo();ui.metode=v;sCheckout(true)},
   async cbayar(){
     readCo();const its=cartItems();if(!its.length)return;
@@ -1449,7 +1476,7 @@ const A={
     closeSheet();await reload();toast('Tersimpan.');
   }
 };
-const QUICK=new Set(['tap','dec','cinc','cdec','jseg']);
+const QUICK=new Set(['quang','tap','dec','cinc','cdec','jseg']);
 let busy=false;
 async function run(fn){
   if(busy)return;busy=true;
