@@ -338,6 +338,26 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 .lpasang{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:12px;border:0;background:transparent;color:var(--steel);font-weight:600;font-size:14px}
 .lpasang svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:900px){.ltitle{font-size:32px}.lsub{margin-bottom:26px;font-size:15px}.lbox{box-shadow:none;padding:32px 24px}}
+/* beranda */
+body.home .top{display:none}
+.hhead{background:linear-gradient(155deg,#2b4a63 0%,#14222e 100%);color:#fff;border-radius:16px;padding:22px 18px 18px;margin:0 0 14px}
+.hname{font-family:var(--f-display);font-weight:700;font-size:38px;line-height:1;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.halamat{margin-top:8px;font-size:14px;opacity:.82}
+.hsapa{margin-top:12px;font-size:13px;font-weight:600;color:#f2a679}
+.bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 6px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 var(--line);min-height:122px}
+.bt:active{transform:translateY(1px);box-shadow:none}
+.bt svg{width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bt b{font-family:var(--f-display);font-weight:700;font-size:21px;line-height:1;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)}
+.bt small{font-size:12px;line-height:1.25;color:var(--mute)}
+.bt small.warn{color:var(--bad);font-weight:600}
+@media (max-width:899px){
+  .nav,.nav.kasir,.nav.owner{grid-template-columns:repeat(2,1fr)}
+  .nav button:not(#nav-home):not(#nav-set){display:none}
+  .nav #nav-set{display:flex}
+}
+@media (min-width:600px) and (max-width:899px){.bgrid{gap:14px}.bt{min-height:150px}.hname{font-size:48px}}
+@media (min-width:900px){.hhead{padding:30px 28px}.hname{font-size:52px}.bgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px}.bt{min-height:150px;padding:22px 10px}.bt svg{width:40px;height:40px}.bt b{font-size:24px}.bt small{font-size:13px}.hhead{max-width:900px}}
 </style>
 
 <header class="top">
@@ -347,6 +367,7 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 <main id="view"></main>
 <div class="cartbar" id="cartbar" style="display:none"><div><div class="cb-n" id="cb-n"></div><div class="cb-t" id="cb-t"></div></div><button class="btn pri" id="cb-go" data-act="checkout">Checkout</button></div>
 <nav class="nav" id="nav" aria-label="Menu utama">
+  <button id="nav-home" data-act="tab" data-v="beranda"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10M10 20v-5h4v5"/></svg>Beranda</button>
   <button id="nav-jual" data-act="tab" data-v="jual"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Kasir</button>
   <button id="nav-antrean" data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
   <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
@@ -391,7 +412,7 @@ const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Luna
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
 let S={bengkel:null,kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
-let ui={sqA:'',sqS:'',tab:'jual',setPage:null,cart:{},kq:'',kseg:'semua',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
+let ui={sqA:'',sqS:'',tab:'beranda',setPage:null,cart:{},kq:'',kseg:'semua',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
 const isOwner=()=>S.me?.role==='owner';
@@ -444,7 +465,7 @@ function unsubscribe(){if(ui.ch){sb.removeChannel(ui.ch);ui.ch=null}}
 
 /* ---------- login ---------- */
 function showLogin(msg){
-  S.me=null;unsubscribe();closeSheet();ui.cart={};ui.tab='jual';updBar();
+  S.me=null;unsubscribe();closeSheet();ui.cart={};ui.tab='beranda';updBar();
   $('#view').innerHTML='';$('#who').textContent='';
   const l=$('#login');l.classList.add('on');
   const nm=esc(lsGet('bengkel-nama')||'POS Bengkel');
@@ -485,10 +506,11 @@ function render(){
   $('#who').innerHTML='<b>'+esc(nmU)+'</b><span>'+(isOwner()?'Owner':'Kasir')+'</span>';
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
-  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='jual';
+  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
+  document.body.classList.toggle('home',ui.tab==='beranda');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
-    :ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
+    :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
   v.classList.toggle('pos',ui.tab==='jual');updBar();
   const ji=$('#j-in');if(ji)ji.addEventListener('input',e=>{ui.kq=e.target.value;$('#jlist').innerHTML=jlist()});
   const si=$('#s-in');
@@ -772,6 +794,30 @@ function vStok(){
   </div>
   <div class="grid" id="list">${stokList()}</div>
   ${isOwner()?`<button class="btn pri full" data-act="${ui.seg==='part'?'part':'jasaedit'}" data-v="">+ Tambah ${ui.seg==='part'?'sparepart':'jasa'}</button><button class="btn full" data-act="impor" style="margin-top:8px">Impor dari Excel</button>`:`<div class="note">Hanya owner yang bisa mengubah stok dan harga.</div>`}`;
+}
+const BIK={
+  jual:'<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
+  antrean:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11h6M9 15h4"/>',
+  stok:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  ringkasan:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  bon:'<path d="M12 3v18M16.5 7.5C15.5 6.3 14 6 12 6c-2.4 0-4 1.1-4 3s1.6 2.6 4 3 4 1.1 4 3-1.6 3-4 3c-2 0-3.6-.4-4.6-1.8"/>',
+  tim:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .6 3 2.6 3 5.5"/>'};
+function vBeranda(){
+  const B=bk(),own=isOwner(),n=nAntri();
+  const low=S.parts.filter(p=>p.stok<=p.min_stok).length,r=S.ring;
+  const T=(v,ic,judul,sub,warn)=>`<button class="bt" data-act="tab" data-v="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${BIK[ic]}</svg><b>${judul}</b><small${warn?' class="warn"':''}>${sub}</small></button>`;
+  const bonT=r?r.bon_total:0;
+  return `<section class="hhead"><div class="hname">${esc(B.nama)}</div>
+    ${B.alamat||B.telp?`<div class="halamat">${esc([B.alamat,B.telp].filter(Boolean).join(' · '))}</div>`:''}
+    <div class="hsapa">${esc(S.me.nama||'Pengguna')} · ${own?'Owner':'Kasir'}</div></section>
+  <div class="bgrid">
+    ${T('jual','jual','Kasir','Ketuk untuk jual')}
+    ${T('antrean','antrean','Antrean',n?n+' motor aktif':'Belum ada')}
+    ${T('stok','stok','Stok',low?low+' stok menipis':'Stok aman',low>0)}
+    ${own?T('ringkasan','ringkasan','Laporan',r?rp(r.hari.omzet)+' hari ini':'Lihat omzet'):''}
+    ${own?T('ringkasan','bon','Bon',r?(bonT>0?rp(bonT):'Semua lunas'):'Lihat bon',bonT>0):''}
+    ${own?T('tim','tim','Tim','Akun kasir'):''}
+  </div>`;
 }
 function vRingkasan(){
   if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Ringkasan omzet dan laba hanya tampil untuk akun owner.</div>`;
