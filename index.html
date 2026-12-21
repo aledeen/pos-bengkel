@@ -495,6 +495,12 @@ body.home .top{display:none}
 .cgrid .wide{grid-column:1/-1}
 .cgrid .field input{padding:9px 12px}
 .cod .btn.full{padding:13px}
+.bgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bt{min-width:0}
+.bt b{max-width:100%;overflow:hidden;text-overflow:clip;font-size:19px}
+@media (min-width:900px){.bt b{font-size:24px}}
+@media (max-width:599px){.bt b{font-size:17px;letter-spacing:0}}
+@media (max-width:599px){.bt[data-v=pengaturan] b{font-size:14px}}
 </style>
 
 <header class="top">
@@ -947,6 +953,7 @@ function vStok(){
   ${isOwner()?'':`<div class="note">Hanya owner yang bisa mengubah harga dan stok.</div>`}`;
 }
 const BIK={
+  pengaturan:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   jual:'<path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
   antrean:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M9 11h6M9 15h4"/>',
   stok:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
@@ -967,6 +974,7 @@ function vBeranda(){
     ${T('stok','stok','Stok',low?low+' stok menipis':'Stok aman',low>0)}
     ${own?T('ringkasan','ringkasan','Laporan',r?rp(r.hari.omzet)+' hari ini':'Lihat omzet'):''}
     ${own?T('tim','tim','Tim','Akun kasir'):''}
+    ${T('pengaturan','pengaturan','Pengaturan',own?'Bengkel, printer':'Printer')}
   </div>`;
 }
 function vRingkasan(){
