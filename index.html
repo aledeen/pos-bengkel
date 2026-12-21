@@ -38,11 +38,17 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.tile-b{margin:0;min-height:148px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;padding:12px}
+.tile-b{position:relative;overflow:hidden;box-shadow:0 2px 0 var(--line);padding-left:18px;margin:0;min-height:128px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;padding:12px}
+.card.tile-b{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px}
+.tile-b::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--steel)}
+.tile-b.part::before{background:#c27a0e}
+.tile-b:active{transform:translateY(2px);box-shadow:none}
+.tile-b .stk{font-size:13px;color:var(--mute)}
+.tile-b .stk b{font-family:var(--f-display);font-size:20px;color:var(--ink)}
 .tile-b .plat{font-size:23px;line-height:1.1}
 .tile-b .kel{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .tile-b strong:last-child{margin-top:auto}
-.tile-b .big{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1}
+.tile-b .big{font-family:var(--f-display);font-weight:700;font-size:26px;line-height:1}
 .tile-b .big small{font-size:14px;font-weight:600;color:var(--mute)}
 #printarea{display:none}
 @media print{
@@ -106,7 +112,14 @@ h3{font-family:var(--f-display);font-size:19px;margin:18px 0 8px;letter-spacing:
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;display:block}
 button.card:active{transform:scale(.99)}
-.plat{font-family:var(--f-display);font-weight:700;font-size:24px;letter-spacing:.04em}
+.plat{display:inline-block;font-family:var(--f-display);font-weight:700;font-size:24px;line-height:1.15;letter-spacing:.06em;border:2px solid var(--ink);border-radius:6px;padding:0 8px;background:var(--card)}
+.oc{position:relative;overflow:hidden;padding:14px 16px 12px 20px;margin-bottom:12px;box-shadow:0 2px 0 var(--line)}
+.oc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--st,var(--line))}
+.oc-antri{--st:#9aa6b0}.oc-dikerjakan{--st:var(--warn)}.oc-selesai{--st:var(--info)}.oc-lunas{--st:var(--ok)}.oc-bon{--st:var(--bad)}.oc-batal{--st:var(--line)}
+.oc .kel2{margin:8px 0 10px;font-size:16px;line-height:1.3}
+.oc .ft{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:var(--mute);font-size:14px}
+.oc .ft b{font-family:var(--f-display);font-size:22px;line-height:1;color:var(--ink)}
+.oc:active{transform:translateY(2px);box-shadow:none}
 .pill{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px}
 .s-antri{background:var(--idle-bg);color:var(--mute)}.s-dikerjakan{background:var(--warn-bg);color:var(--warn)}
 .s-selesai{background:var(--info-bg);color:var(--info)}.s-lunas{background:var(--ok-bg);color:var(--ok)}
@@ -458,10 +471,10 @@ function antreanList(){
   let list=q?S.orders.filter(o=>[o.plat,o.nama,o.keluhan,o.mekanik].join(' ').toLowerCase().includes(q)):(ui.filter==='aktif'?aktif:S.orders.filter(o=>['lunas','bon','batal'].includes(o.status)));
   list=list.slice().sort((a,b)=>b.t-a.t);
   if(!list.length)return `<div class="lock" style="grid-column:1/-1">${q?'Tidak ada motor yang cocok dengan "'+esc(ui.sqA)+'".':(ui.filter==='aktif'?'Tidak ada motor yang sedang antre. Ketuk <b>+ Motor masuk</b> saat ada motor datang.':'Belum ada transaksi yang sudah dibayar.')}</div>`;
-  return list.map(o=>`<button class="card" data-act="open" data-v="${o.id}">
+  return list.map(o=>`<button class="card oc oc-${o.status}" data-act="open" data-v="${o.id}">
     <div class="row sp"><span class="plat">${esc(o.plat||'Tanpa plat')}</span><span class="pill s-${o.status}">${LABEL[o.status]}</span></div>
-    <div>${esc(o.keluhan)||'<span class="mute">Tanpa keluhan</span>'}</div>
-    <div class="row sp mute" style="margin-top:6px"><span>${esc(o.mekanik||'Belum ada mekanik')} · ${jam(o.t)}</span><strong style="color:var(--ink)">${o.items.length?rp(total(o)):'-'}</strong></div>
+    <div class="kel2">${esc(o.keluhan)||'<span class="mute">Tanpa keluhan</span>'}</div>
+    <div class="ft"><span>${esc(o.mekanik||'Belum ada mekanik')} · ${jam(o.t)}</span>${o.items.length?`<b>${rp(total(o))}</b>`:''}</div>
   </button>`).join('');
 }
 /* ---------- Kasir: jual langsung dengan ketuk ---------- */
@@ -538,17 +551,17 @@ function stokList(){
   if(ui.seg==='part'){
     const r=S.parts.filter(p=>p.nama.toLowerCase().includes(q));
     if(!r.length)return `<div class="lock" style="grid-column:1/-1">${S.parts.length?'Tidak ada sparepart yang cocok.':'Belum ada sparepart.'}</div>`;
-    return r.map(p=>`<button class="card tile-b" data-act="part" data-v="${p.id}">
+    return r.map(p=>`<button class="card tile-b part" data-act="part" data-v="${p.id}">
       <span class="kel"><strong>${esc(p.nama)}</strong></span>
-      <span class="big">${p.stok}<small> pcs</small></span>
-      ${p.stok<=p.min_stok?'<span class="badge-low">Stok menipis</span>':'<span class="mute">Stok aman</span>'}
-      <span class="mute">Jual ${rp(p.harga)}${isOwner()?'<br>Modal '+rp(S.modal[p.id]||0):''}</span>
+      <span class="big">${rp(p.harga)}</span>
+      <span class="stk"><b>${p.stok}</b> pcs ${p.stok<=0?'<span class="badge-low">Habis</span>':p.stok<=p.min_stok?'<span class="badge-low">Menipis</span>':''}</span>
+      ${isOwner()?`<span class="mute" style="font-size:13px">Modal ${rp(S.modal[p.id]||0)}</span>`:''}
     </button>`).join('');
   }
   const r=S.jasa.filter(j=>j.nama.toLowerCase().includes(q));
   if(!r.length)return `<div class="lock" style="grid-column:1/-1">Tidak ada jasa yang cocok.</div>`;
   return r.map(j=>`<button class="card tile-b" data-act="jasaedit" data-v="${j.id}">
-    <span class="kel"><strong>${esc(j.nama)}</strong></span><span class="big" style="font-size:22px">${rp(j.harga)}</span></button>`).join('');
+    <span class="kel"><strong>${esc(j.nama)}</strong></span><span class="big">${rp(j.harga)}</span></button>`).join('');
 }
 function vStok(){
   return `<h2>Stok dan harga</h2>
@@ -654,7 +667,7 @@ function sOrder(id){
   const step=o.status==='antri'?['dikerjakan','Mulai dikerjakan']:o.status==='dikerjakan'?['selesai','Tandai selesai']:null;
   let h=`<div class="row sp"><span class="plat">${esc(o.plat||'Tanpa plat')}</span><span class="pill s-${o.status}">${LABEL[o.status]}</span></div>
   <div class="mute" style="margin:2px 0 8px">${esc(o.keluhan)} · ${esc(o.mekanik||'-')}${o.nama?' · '+esc(o.nama):''}</div>`;
-  if(step)h+=`<button class="btn full" data-act="status" data-v="${o.id}|${step[0]}" style="margin-bottom:10px">${step[1]}</button>`;
+  if(step)h+=`<button class="btn pri full" data-act="status" data-v="${o.id}|${step[0]}" style="margin-bottom:10px">${step[1]}</button>`;
   h+=`<h3 style="margin-top:6px">Jasa dan sparepart</h3>`;
   h+=o.items.length?o.items.map((i,ix)=>`<div class="line"><div class="nm">${esc(i.nama)}<div class="mute">${rp(i.harga)}</div></div>
     ${done?`<span>×${i.qty}</span>`:`<div class="q"><button data-act="qty" data-v="${ix}|-1" aria-label="Kurangi">−</button><span>${i.qty}</span><button data-act="qty" data-v="${ix}|1" aria-label="Tambah">+</button></div>`}
