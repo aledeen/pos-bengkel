@@ -511,6 +511,19 @@ body.home .top{display:none}
 .schev.ck svg{stroke:var(--accent);stroke-width:2.6}
 .warnbox{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:12px}
 .warnbox div+div{margin-top:6px}
+#sheet.mid:has(.katgrid){width:min(520px,calc(100% - 24px));max-height:86%;display:flex;flex-direction:column;padding:16px 16px 14px}
+.kathead{display:flex;align-items:center;justify-content:space-between}
+.katx{width:38px;height:38px;border:0;border-radius:50%;background:var(--idle-bg);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.katx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.katsub{font-size:15px;color:var(--mute);font-weight:600}
+.kathead{margin-bottom:12px}
+.katgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow-y:auto;padding:2px 2px 4px;min-height:0}
+.kat{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 34px 10px 12px;min-width:0}
+.kat .kn{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.kat small{font-size:12.5px;color:var(--mute)}
+.kat.all{grid-column:1/-1}
+.kat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
+.kat .kc{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 
 <header class="top">
@@ -699,8 +712,10 @@ function sbar(id,val,arr,cur,act){
 }
 function sKategori(act,arr,cur){
   const L=katList(arr),ck=katKey(cur);
-  const row=(k,l)=>`<button class="srow pil" data-act="${act}" data-v="${esc(k)}"><span class="stx"><b>${esc(l)}</b></span>${katKey(k)===ck?'<span class="schev ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>':''}</button>`;
-  openSheet(`<h2>Kategori</h2>${L.length?`<div class="slist">${row('','Semua')}${L.map(([k,l])=>row(k,l)).join('')}</div>`:`<div class="mute" style="margin-bottom:14px">Belum ada barang yang punya kategori.${isOwner()?' Isi kolom Kategori saat impor Excel, atau buka barangnya di Stok dan isi Kategori.':' Minta owner mengisinya.'}</div><button class="btn full" data-act="closesheet">Tutup</button>`}`,false,false,true);
+  const cnt={};arr.forEach(x=>{const k=katKey(x.kategori);if(k)cnt[k]=(cnt[k]||0)+1});
+  const ct=(k,l,n,all)=>`<button class="kat${all?' all':''}${katKey(k)===ck?' on':''}" data-act="${act}" data-v="${esc(k)}"><span class="kn">${esc(l)}</span><small>${n}</small>${katKey(k)===ck?'<svg class="kc" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':''}</button>`;
+  openSheet(`<div class="kathead"><span class="katsub">${L.length?L.length+' kategori · ketuk untuk menyaring':'Belum ada kategori'}</span><button class="katx" data-act="closesheet" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  ${L.length?`<div class="katgrid">${ct('','Semua barang',arr.length,true)}${L.map(([k,l])=>ct(k,l,cnt[k]||0)).join('')}</div>`:`<div class="mute" style="margin-bottom:14px">Belum ada barang yang punya kategori.${isOwner()?' Isi kolom Kategori saat impor Excel, atau buka barangnya di Stok dan isi Kategori.':' Minta owner mengisinya.'}</div><button class="btn full" data-act="closesheet">Tutup</button>`}`,false,false,true);
 }
 function katOpts(){const L=katList([...S.jasa,...S.parts]);return `<datalist id="kat-list">${L.map(([k,l])=>`<option value="${esc(l)}">`).join('')}</datalist>`}
 function jtile(t,x){
