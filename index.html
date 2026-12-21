@@ -117,6 +117,9 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 #login{position:absolute;inset:0;background:var(--bg);z-index:20;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 #login.on{display:flex}
 .lbox{width:100%;max-width:380px}
+.atabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--line);margin:22px 0 16px}
+.atabs button{border:0;background:none;padding:10px 0;font-weight:700;font-size:16px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-2px}
+.atabs button[aria-pressed="true"]{color:var(--accent);border-bottom-color:var(--accent)}
 .rolesel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px}
 .rolesel button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;font-weight:700;font-size:15px;text-align:center}
 .rolesel button small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px}
@@ -182,7 +185,7 @@ const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Luna
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
 let S={kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
-let ui={loginRole:(()=>{try{return localStorage.getItem('login-role')==='kasir'?'kasir':'owner'}catch(e){return 'owner'}})(),sqA:'',sqS:'',tab:'antrean',filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
+let ui={authTab:'masuk',loginRole:(()=>{try{return localStorage.getItem('login-role')==='kasir'?'kasir':'owner'}catch(e){return 'owner'}})(),sqA:'',sqS:'',tab:'antrean',filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
 const isOwner=()=>S.me?.role==='owner';
@@ -227,7 +230,17 @@ function showLogin(msg){
   $('#view').innerHTML='';$('#who').textContent='';
   const l=$('#login');l.classList.add('on');
   l.innerHTML=`<div class="lbox"><div class="brand" style="color:var(--ink);font-size:34px">Maju Motor<small style="color:var(--mute)">Kasir bengkel motor</small></div>
-  <h2 style="margin-top:22px">Masuk sebagai</h2>
+  <div class="atabs" role="group" aria-label="Masuk atau daftar">
+    <button data-act="atab" data-v="masuk" aria-pressed="${ui.authTab==='masuk'}">Masuk</button>
+    <button data-act="atab" data-v="daftar" aria-pressed="${ui.authTab==='daftar'}">Daftar</button>
+  </div>
+  ${ui.authTab==='daftar'?`
+  <div class="mute" style="margin-bottom:12px">Daftar untuk pemilik bengkel (Owner). Setelah masuk, owner membuat akun kasir di menu Kasir.</div>
+  <div class="field"><label for="d-nama">Nama kamu</label><input id="d-nama" type="text" autocomplete="name"></div>
+  <div class="field"><label for="d-email">Email</label><input id="d-email" type="email" autocomplete="username" inputmode="email"></div>
+  <div class="field"><label for="d-pass">Password (minimal 8 karakter)</label><input id="d-pass" type="password" autocomplete="new-password"></div>
+  <div id="l-msg" class="lmsg">${esc(msg||'')}</div>
+  <button class="btn pri full" id="l-btn" data-act="daftar">Daftar sebagai Owner</button>`:`
   <div class="rolesel" role="group" aria-label="Masuk sebagai">
     <button data-act="lrole" data-v="owner" aria-pressed="${ui.loginRole==='owner'}">Owner</button>
     <button data-act="lrole" data-v="kasir" aria-pressed="${ui.loginRole==='kasir'}">Kasir</button>
@@ -236,7 +249,7 @@ function showLogin(msg){
   <div class="field"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password"></div>
   <div id="l-msg" class="lmsg">${esc(msg||'')}</div>
   <button class="btn pri full" id="l-btn" data-act="login">Masuk</button>
-  <div class="mute" style="margin-top:14px">Akun dibuat oleh owner. Lupa password? Minta owner untuk menggantinya.</div></div>`;
+  <div class="mute" style="margin-top:14px">Akun kasir dibuat oleh owner. Lupa password? Minta owner untuk menggantinya.</div>`}</div>`;
 }
 function hideLogin(){const l=$('#login');l.classList.remove('on');l.innerHTML=''}
 async function enter(user,expect){
@@ -482,6 +495,20 @@ const A={
     b.disabled=false;
     if(error){m.textContent=/invalid login/i.test(error.message)?'Email atau password salah.':errMsg(error);return}
     await enter(data.user,ui.loginRole);
+  },
+  async atab(v){ui.authTab=v;showLogin()},
+  async daftar(){
+    const nama=$('#d-nama').value.trim(),email=$('#d-email').value.trim(),password=$('#d-pass').value,m=$('#l-msg');
+    if(!nama||!email||!password){m.textContent='Isi nama, email, dan password.';return}
+    if(password.length<8){m.textContent='Password minimal 8 karakter.';return}
+    const b=$('#l-btn');b.disabled=true;m.textContent='';
+    const r=await sb.functions.invoke('daftar-owner',{body:{nama,email,password}});
+    if(r.error||!r.data||r.data.error){b.disabled=false;m.textContent=(r.data&&r.data.error)||'Gagal mendaftar. Cek koneksi lalu coba lagi.';return}
+    const {data,error}=await sb.auth.signInWithPassword({email,password});
+    b.disabled=false;
+    if(error){ui.authTab='masuk';showLogin('Akun dibuat. Silakan masuk.');return}
+    ui.loginRole='owner';ui.authTab='masuk';
+    await enter(data.user,'owner');
   },
   lrole(v){
     const e=$('#l-email')?.value||'';ui.loginRole=v;try{localStorage.setItem('login-role',v)}catch(x){}
