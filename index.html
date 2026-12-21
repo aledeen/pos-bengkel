@@ -557,6 +557,10 @@ body.home .top{display:none}
 *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 50%,transparent) transparent}
 @supports not (scrollbar-width:thin){::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(120,130,140,.5);border-radius:999px}::-webkit-scrollbar-button{display:none}}
 .cod .cilist{padding-right:8px;overscroll-behavior:contain}
+.rc-st{display:inline-flex;align-items:center;gap:5px;font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:4px 12px 4px 9px;border-radius:999px;background:#1f7a45;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.12)}
+.rc-st svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rc-st.s-bon{background:#946200;color:#fff}.rc-st.s-batal{background:#b3261e;color:#fff;padding-left:12px}
+.rc-total span{font-size:16px}.rc-total b{font-size:20px;letter-spacing:.01em}
 </style>
 
 <header class="top">
@@ -1231,7 +1235,7 @@ function kartuStruk(o){
   return `<div class="rcpt${batal?' batal':''}">
     <div class="rc-head"><b>${esc(B.nama)}</b>${B.alamat?`<span>${esc(B.alamat)}</span>`:''}${B.telp?`<span>${esc(B.telp)}</span>`:''}</div>
     <div class="rc-dash"></div>
-    <div class="rc-meta"><span>${tgl}</span><span class="rc-st s-${o.status}">${LABEL[o.status]}</span></div>
+    <div class="rc-meta"><span>${tgl}</span><span class="rc-st s-${o.status}">${o.status==='lunas'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':''}${LABEL[o.status]}</span></div>
     ${info.map(([k,v])=>`<div class="rc-kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
     <div class="rc-dash"></div>
     ${o.items.map(i=>`<div class="rc-item"><div class="rc-n">${esc(i.nama)}</div><div class="rc-d"><span>${i.qty} × ${rp(i.harga)}</span><b>${rp(i.qty*i.harga)}</b></div></div>`).join('')}
@@ -1507,7 +1511,7 @@ const A={
     const bon=ui.metode==='Bon';
     const fotoOk=await simpanBukti(oid);
     ui.cart={};ui.co={plat:'',nama:'',wa:''};ui.uang='';
-    await reload();closeSheet();if(getO(oid))sOrder(oid);
+    await reload();closeSheet();if(ui.cetak&&getO(oid))sOrder(oid);
     const pm=await cetakAuto(oid);
     toast((!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.')+pm);
   },
@@ -1622,7 +1626,7 @@ const A={
     if(ui.metode==='Tunai'){const u=parseInt(ui.uang)||0;if(u&&u<t){toast('Uang diterima kurang '+rp(t-u)+'.');return}}
     ok(await sb.rpc('bayar_order',{p_order:v,p_metode:ui.metode,p_nama:nama}));
     const fotoOk=await simpanBukti(v);
-    ui.uang='';await reload();const pm=await cetakAuto(v);
+    ui.uang='';await reload();if(!ui.cetak)closeSheet();const pm=await cetakAuto(v);
     toast((!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':ui.metode==='Bon'?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.')+pm);
   },
   async lunasi(v){ok(await sb.rpc('lunasi_bon',{p_order:v}));await reload();toast('Bon dilunasi.')},
