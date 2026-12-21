@@ -509,6 +509,8 @@ body.home .top{display:none}
 .sbar .fbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .sbar .fbtn.on{background:var(--accent);color:#fff}
 .schev.ck svg{stroke:var(--accent);stroke-width:2.6}
+.warnbox{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.warnbox div+div{margin-top:6px}
 </style>
 
 <header class="top">
@@ -1303,7 +1305,20 @@ function sPart(id){
   ${ro?'':`<div class="field"><label for="p-modal">Harga modal</label><input id="p-modal" inputmode="numeric" value="${p?(S.modal[p.id]??0):''}"></div>`}
   <div class="field"><label for="p-stok">Stok (pcs)</label><input id="p-stok" inputmode="numeric" value="${p?.stok??0}" ${ro?'disabled':''}></div>
   <div class="field"><label for="p-min">Batas stok menipis</label><input id="p-min" inputmode="numeric" value="${p?.min_stok??3}" ${ro?'disabled':''}></div>
-  ${ro?'<div class="note">Hanya owner yang bisa mengubah.</div>':`<button class="btn pri full" data-act="savepart" data-v="${id||''}">Simpan</button>`}`);
+  ${ro?'<div class="note">Hanya owner yang bisa mengubah.</div>':`<button class="btn pri full" data-act="savepart" data-v="${id||''}">Simpan</button>${id?`<button class="btn dng full" style="margin-top:10px" data-act="hapusitem" data-v="part:${id}">Hapus sparepart</button>`:''}`}`);
+}
+function sHapus(v){
+  const [t,id]=v.split(':'),x=(t==='jasa'?S.jasa:S.parts).find(i=>i.id===id);if(!x||!isOwner())return;
+  const aktif=S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status)&&o.items.some(i=>i.ref===id)).length;
+  const w=[];
+  if(t==='part'&&x.stok>0)w.push(`Masih ada stok <b>${x.stok} pcs</b>. Stok ini akan hilang dari daftar.`);
+  if(aktif)w.push(`Dipakai di <b>${aktif} antrean</b> yang belum selesai dibayar. Antrean itu tetap bisa dibayar seperti biasa.`);
+  ui.sheet={k:'hapus'};
+  openSheet(`<h2>Hapus ${t==='jasa'?'jasa':'sparepart'}?</h2>
+  <div style="margin-bottom:12px"><b>${esc(x.nama)}</b> · ${rp(x.harga)}</div>
+  ${w.length?`<div class="note warnbox">${w.map(m=>`<div>${m}</div>`).join('')}</div>`:''}
+  <div class="mute" style="margin-bottom:14px">Barang hilang dari Stok dan Kasir. Riwayat transaksi lama tidak berubah.</div>
+  <div class="row" style="gap:10px"><button class="btn" style="flex:1" data-act="closesheet">Batal</button><button class="btn dng" style="flex:1" data-act="dohapusitem" data-v="${esc(v)}">Ya, hapus</button></div>`,false,false,true);
 }
 function sJasa(id){
   const j=id?S.jasa.find(x=>x.id===id):null;
@@ -1311,7 +1326,7 @@ function sJasa(id){
   <div class="field"><label for="j-nama">Nama jasa</label><input id="j-nama" value="${esc(j?.nama)}" ${isOwner()?'':'disabled'}></div>
   <div class="field"><label for="j-kat">Kategori (opsional)</label><input id="j-kat" list="kat-list" autocomplete="off" placeholder="mis. Servis, Ban" value="${esc(j?.kategori)}" ${isOwner()?'':'disabled'}>${katOpts()}</div>
   <div class="field"><label for="j-harga">Harga</label><input id="j-harga" inputmode="numeric" value="${j?.harga??''}" ${isOwner()?'':'disabled'}></div>
-  ${isOwner()?`<button class="btn pri full" data-act="savejasa" data-v="${id||''}">Simpan</button>`:'<div class="note">Hanya owner yang bisa mengubah.</div>'}`);
+  ${isOwner()?`<button class="btn pri full" data-act="savejasa" data-v="${id||''}">Simpan</button>${id?`<button class="btn dng full" style="margin-top:10px" data-act="hapusitem" data-v="jasa:${id}">Hapus jasa</button>`:''}`:'<div class="note">Hanya owner yang bisa mengubah.</div>'}`);
 }
 
 /* ---------- aksi ---------- */
@@ -1519,6 +1534,14 @@ const A={
     closeSheet();await reload();toast('Tersimpan.');
   },
   jasaedit(v){sJasa(v||null)},
+  hapusitem(v){sHapus(v)},
+  async dohapusitem(v){
+    if(!isOwner())return;const [t,id]=v.split(':');
+    if(!id||!['jasa','part'].includes(t))return;
+    ok(await sb.from(t==='jasa'?'jasa':'parts').update({aktif:false}).eq('id',id));
+    delete ui.cart[t+':'+id];
+    closeSheet();await reload();toast('Barang dihapus.');
+  },
   impor(){if(!isOwner())return;ui.imp=null;sImpor()},
   imporulang(){ui.imp=null;sImpor()},
   templateimp(){unduhTemplate()},
