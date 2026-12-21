@@ -61,6 +61,8 @@ button{cursor:pointer}
 #view{flex:1;overflow-y:auto;padding:14px 16px 96px}
 .nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .nav button{border:0;background:transparent;padding:10px 4px 9px;font-weight:600;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button[hidden]{display:none}
+.nav.kasir{grid-template-columns:repeat(2,1fr)}
 .nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-current="page"]{color:var(--accent)}
 h2{font-family:var(--f-display);font-size:26px;margin:0 0 10px;letter-spacing:.01em;text-wrap:balance}
@@ -114,6 +116,10 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 #login{position:absolute;inset:0;background:var(--bg);z-index:20;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
 #login.on{display:flex}
 .lbox{width:100%;max-width:380px}
+.rolesel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 16px}
+.rolesel button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;font-weight:700;font-size:15px;text-align:center}
+.rolesel button small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px}
+.rolesel button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .lmsg{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:10px}
 #login .field input{font-size:16px}
 
@@ -145,10 +151,10 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   <div class="who"><span id="who"></span><button class="out" data-act="logout">Keluar</button></div>
 </header>
 <main id="view"></main>
-<nav class="nav" aria-label="Menu utama">
+<nav class="nav" id="nav" aria-label="Menu utama">
   <button data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
   <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
-  <button data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ringkasan</button>
+  <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ringkasan</button>
 </nav>
 <div id="login"></div>
 <div id="scrim" data-act="close"></div>
@@ -173,7 +179,7 @@ const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Luna
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
 let S={me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
-let ui={sqA:'',sqS:'',tab:'antrean',filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
+let ui={loginRole:(()=>{try{return localStorage.getItem('login-role')==='kasir'?'kasir':'owner'}catch(e){return 'owner'}})(),sqA:'',sqS:'',tab:'antrean',filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
 const isOwner=()=>S.me?.role==='owner';
@@ -218,7 +224,11 @@ function showLogin(msg){
   $('#view').innerHTML='';$('#who').textContent='';
   const l=$('#login');l.classList.add('on');
   l.innerHTML=`<div class="lbox"><div class="brand" style="color:var(--ink);font-size:34px">Maju Motor<small style="color:var(--mute)">Kasir bengkel motor</small></div>
-  <h2 style="margin-top:22px">Masuk</h2>
+  <h2 style="margin-top:22px">Masuk sebagai</h2>
+  <div class="rolesel" role="group" aria-label="Masuk sebagai">
+    <button data-act="lrole" data-v="owner" aria-pressed="${ui.loginRole==='owner'}">Owner<small>Laporan, stok, harga</small></button>
+    <button data-act="lrole" data-v="kasir" aria-pressed="${ui.loginRole==='kasir'}">Kasir<small>Antrean dan bayar</small></button>
+  </div>
   <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" inputmode="email"></div>
   <div class="field"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password"></div>
   <div id="l-msg" class="lmsg">${esc(msg||'')}</div>
@@ -226,9 +236,12 @@ function showLogin(msg){
   <div class="mute" style="margin-top:14px">Akun dibuat oleh owner. Lupa password? Minta owner untuk menggantinya.</div></div>`;
 }
 function hideLogin(){const l=$('#login');l.classList.remove('on');l.innerHTML=''}
-async function enter(user){
+async function enter(user,expect){
   const r=await sb.from('profiles').select('id,nama,role').eq('id',user.id).maybeSingle();
   if(r.error||!r.data){await sb.auth.signOut();showLogin('Akun ini belum terdaftar sebagai Owner atau Kasir.');return}
+  if(expect&&r.data.role!==expect){
+    await sb.auth.signOut();
+    showLogin('Akun ini terdaftar sebagai '+(r.data.role==='owner'?'Owner':'Kasir')+'. Pilih "'+(r.data.role==='owner'?'Owner':'Kasir')+'" lalu masuk lagi.');return}
   S.me=r.data;hideLogin();
   try{await loadAll()}catch(e){ui.loadErr=true}
   subscribe();render();
@@ -244,6 +257,8 @@ function render(){
   if(!S.me)return;
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===ui.tab?'page':'false'));
   $('#who').textContent=(S.me.nama||'Pengguna')+' · '+(isOwner()?'Owner':'Kasir');
+  $('#nav-ring').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());
+  if(!isOwner()&&ui.tab==='ringkasan')ui.tab='antrean';
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
     :ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():vRingkasan();
@@ -425,7 +440,11 @@ const A={
     const {data,error}=await sb.auth.signInWithPassword({email,password});
     b.disabled=false;
     if(error){m.textContent=/invalid login/i.test(error.message)?'Email atau password salah.':errMsg(error);return}
-    await enter(data.user);
+    await enter(data.user,ui.loginRole);
+  },
+  lrole(v){
+    const e=$('#l-email')?.value||'';ui.loginRole=v;try{localStorage.setItem('login-role',v)}catch(x){}
+    showLogin();$('#l-email').value=e;
   },
   async logout(){await sb.auth.signOut();showLogin()},
   async retry(){await reload()},
