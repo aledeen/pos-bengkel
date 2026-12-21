@@ -456,6 +456,7 @@ body.home .top{display:none}
 .rpit small{font-size:15px}
 .rpsec h3{font-size:22px}
 .rpitem{padding:14px 16px}
+.rpgrid1{max-width:620px}
 </style>
 
 <header class="top">
@@ -604,11 +605,11 @@ function render(){
   $('#who').innerHTML='<b>'+esc(nmU)+'</b><span>'+(isOwner()?'Owner':'Kasir')+'</span>';
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
-  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan');
+  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim'))ui.tab='beranda';
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='bon');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
-    :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
+    :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():ui.tab==='bon'?vBon():vRingkasan();
   v.classList.toggle('pos',ui.tab==='jual');updBar();
   const ji=$('#j-in');if(ji)ji.addEventListener('input',e=>{ui.kq=e.target.value;$('#jlist').innerHTML=jlist()});
   const si=$('#s-in');
@@ -915,8 +916,19 @@ function vBeranda(){
     ${T('antrean','antrean','Antrean',n?n+' motor aktif':'Belum ada')}
     ${T('stok','stok','Stok',low?low+' stok menipis':'Stok aman',low>0)}
     ${own?T('ringkasan','ringkasan','Laporan',r?rp(r.hari.omzet)+' hari ini':'Lihat omzet'):''}
-    ${own?T('ringkasan','bon','Bon',r?(bonT>0?rp(bonT):'Semua lunas'):'Lihat bon',bonT>0):''}
+    ${own?T('bon','bon','Bon',r?(bonT>0?rp(bonT):'Semua lunas'):'Lihat bon',bonT>0):''}
     ${own?T('tim','tim','Tim','Akun kasir'):''}
+  </div>`;
+}
+function vBon(){
+  if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Daftar bon hanya tampil untuk akun owner.</div>`;
+  const r=S.ring;if(!r)return `<div class="lock">Memuat bon...</div>`;
+  const bon=r.bon;
+  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Bon</button></div>
+  <h2 class="rpjudul">Bon</h2>
+  <div class="rpgrid1">
+   <div class="rphero"><small>Bon belum lunas</small><b>${rp(r.bon_total)}</b><span class="rppill">${bon.length} pelanggan</span></div>
+   ${bon.length?bon.map(o=>`<div class="rpitem"><div class="rpit"><strong>${esc(o.nama)}</strong><small>${esc(o.plat)} · ${rp(o.total)}</small></div><button class="btn pri" data-act="lunasi" data-v="${o.id}">Lunasi</button></div>`).join(''):'<div class="rpkosong">Semua bon sudah lunas</div>'}
   </div>`;
 }
 function vRingkasan(){
