@@ -313,6 +313,11 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   .cartbar{display:none!important}
   #view.pos{padding-bottom:24px}
 }
+#sheet.full{position:fixed;inset:0;left:0;right:0;top:0;bottom:0;width:auto;max-width:none;max-height:none;transform:none;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;z-index:20}
+#sheet.full .grab{display:none}
+#sheet.full>.fullin{flex:1;overflow-y:auto;width:100%;max-width:720px;margin:0 auto;padding:16px 16px 24px}
+#sheet.full .fullbar{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#sheet.full .fullbar .fullin{max-width:720px;margin:0 auto}
 </style>
 
 <header class="top">
@@ -728,13 +733,12 @@ function sImpor(){
     return;
   }
   const baru=im.items.filter(i=>!i.id).length,ubah=im.items.length-baru;
-  openSheet(`<h2>Periksa sebelum impor</h2>
+  openSheet(`<div class="fullin"><button class="sback" data-act="imporulang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Pilih file lain</button><h2>Periksa sebelum impor</h2>
   <div class="mute" style="margin-bottom:10px">${esc(im.file)}</div>
   <div class="chips" style="margin-bottom:12px"><span class="pill s-lunas">${baru} baru</span><span class="pill s-selesai">${ubah} diperbarui</span>${im.errors.length?`<span class="pill s-bon">${im.errors.length} catatan</span>`:''}</div>
-  <div class="imlist">${im.items.slice(0,40).map(i=>`<div class="imrow"><span class="imn">${esc(i.nama)}<small>${i.tipe==='jasa'?'Jasa':'Sparepart'}${i.stok!=null?' · stok '+i.stok:''}${i.modal!=null?' · modal '+rp(i.modal):''}</small></span><span class="imh">${rp(i.harga)}<small class="${i.id?'up':'nw'}">${i.id?'diperbarui':'baru'}</small></span></div>`).join('')}${im.items.length>40?`<div class="mute" style="padding:8px 0">dan ${im.items.length-40} baris lainnya</div>`:''}</div>
+  <div class="imlist">${im.items.map(i=>`<div class="imrow"><span class="imn">${esc(i.nama)}<small>${i.tipe==='jasa'?'Jasa':'Sparepart'}${i.stok!=null?' · stok '+i.stok:''}${i.modal!=null?' · modal '+rp(i.modal):''}</small></span><span class="imh">${rp(i.harga)}<small class="${i.id?'up':'nw'}">${i.id?'diperbarui':'baru'}</small></span></div>`).join('')}</div>
   ${im.errors.length?`<h3>Catatan</h3><ul class="cara2">${im.errors.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}${im.errors.length>8?`<li>dan ${im.errors.length-8} catatan lainnya</li>`:''}</ul>`:''}
-  <button class="btn pri full" data-act="imporgo">Impor ${im.items.length} item</button>
-  <button class="btn full" data-act="imporulang" style="margin-top:8px">Pilih file lain</button>`);
+  </div><div class="fullbar"><div class="fullin"><button class="btn pri full" data-act="imporgo">Impor ${im.items.length} item</button></div></div>`,false,true);
 }
 async function jalankanImpor(){
   const im=ui.imp;if(!im||!isOwner())return;
@@ -856,8 +860,8 @@ function sKasirDel(id){
 }
 
 /* ---------- sheets ---------- */
-function openSheet(html,keep){const s=$('#sheet');const st=keep?s.scrollTop:0;s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');s.scrollTop=st;updBar()}
-function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q='';ui.imp=null;updBar()}
+function openSheet(html,keep,full){const s=$('#sheet');s.classList.toggle('full',!!full);const st=keep?s.scrollTop:0;s.innerHTML='<div class="grab"></div>'+html;s.classList.add('on');$('#scrim').classList.add('on');s.scrollTop=st;updBar()}
+function closeSheet(){$('#sheet').classList.remove('on','full');$('#scrim').classList.remove('on');ui.sheet=null;ui.newItem=false;ui.q='';ui.imp=null;updBar()}
 
 function sNew(){
   openSheet(`<h2>Motor masuk</h2>
