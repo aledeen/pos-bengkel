@@ -424,6 +424,31 @@ body.home .top{display:none}
 .kh .addbtn{margin-left:auto}
 .kh:has(.addbtn){justify-content:space-between}
 @media (min-width:900px){.addrow.lap{display:flex;justify-content:flex-end}}
+.rpjudul{display:none}
+.rphero{background:linear-gradient(135deg,#1b1f23,#2a2f35);color:#fff;border-radius:18px;padding:18px 18px 16px;margin-bottom:10px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.rphero small{display:block;font-size:14px;color:rgba(255,255,255,.7)}
+.rphero b{display:block;font-family:var(--f-display);font-size:46px;line-height:1.05;margin:2px 0 10px;font-weight:700}
+.rppill{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px}
+.rprow2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.rpbox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rpbox small{display:block;font-size:13px;color:var(--mute)}
+.rpbox b{display:block;font-family:var(--f-display);font-size:25px;line-height:1.15;font-weight:700;margin-top:2px}
+.rpbox.warn b{color:var(--bad)}
+.rpbulan b{font-size:30px}
+.rpsub{display:flex;gap:18px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.rpsub strong{color:var(--ink);font-weight:700;margin-left:4px}
+.rpsec{display:flex;align-items:center;gap:8px;margin:20px 0 8px}
+.rpsec h3{margin:0}
+.rpcnt{background:var(--idle-bg);color:var(--ink);font-weight:700;font-size:12px;min-width:22px;text-align:center;padding:2px 7px;border-radius:99px}
+.rpitem{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.rpit strong{display:block;font-size:17px}
+.rpit small{display:block;color:var(--mute);font-size:14px;margin-top:1px}
+.rpkosong{color:var(--mute);font-size:15px;padding:12px 14px;border:1px dashed var(--line);border-radius:14px}
+@media (min-width:900px){
+ .rpjudul{display:block}
+ .rpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;max-width:1100px}
+ .rpgrid>div:last-child .rpsec:first-child{margin-top:0}
+}
 </style>
 
 <header class="top">
@@ -437,7 +462,7 @@ body.home .top{display:none}
   <button id="nav-jual" data-act="tab" data-v="jual"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Kasir</button>
   <button id="nav-antrean" data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
   <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
-  <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ringkasan</button>
+  <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Laporan</button>
   <button id="nav-tim" data-act="tab" data-v="tim"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .6 3 2.6 3 5.5"/></svg>Tim</button>
   <button id="nav-set" data-act="tab" data-v="pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan</button>
   <div class="navfoot"><div class="me"><span class="av" id="av"></span><div id="who" class="whoin"></div></div><div class="row"><button class="btn" data-act="tema" id="tema-btn"></button><button class="btn dng" data-act="logout">Keluar</button></div></div>
@@ -573,7 +598,7 @@ function render(){
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
   if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok');
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
     :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
@@ -890,18 +915,26 @@ function vBeranda(){
 function vRingkasan(){
   if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Ringkasan omzet dan laba hanya tampil untuk akun owner.</div>`;
   const r=S.ring;if(!r)return `<div class="lock">Memuat ringkasan...</div>`;
-  return `<h2>Ringkasan</h2>
-  <div class="tiles">
-    <div class="tile hi"><div><div class="n">${rp(r.hari.omzet)}</div><div class="l">Omzet hari ini</div></div><div class="mt l"><b>${r.hari.motor}</b>transaksi</div></div>
-    <div class="tile"><div class="n">${rp(r.hari.laba)}</div><div class="l">Laba kasar hari ini</div></div>
-    <div class="tile"><div class="n">${rp(r.bon_total)}</div><div class="l">Bon belum lunas</div></div>
-  </div>
-  <div class="tile" style="margin-bottom:6px"><div class="n">${rp(r.bulan.omzet)}</div><div class="l">Omzet bulan ini · laba kasar ${rp(r.bulan.laba)} · ${r.bulan.motor} motor</div></div>
-  <h3>Bon belum lunas</h3>
-  ${r.bon.length?r.bon.map(o=>`<div class="card"><div class="row sp"><div><strong>${esc(o.nama)}</strong><div class="mute">${esc(o.plat)} · ${rp(o.total)}</div></div><button class="btn pri" data-act="lunasi" data-v="${o.id}">Lunasi</button></div></div>`).join(''):'<div class="mute">Tidak ada bon.</div>'}
-  <h3>Stok menipis</h3>
-  ${r.stok_menipis.length?r.stok_menipis.map(p=>`<div class="card row sp"><span>${esc(p.nama)}</span><span class="badge-low">Sisa ${p.stok}</span></div>`).join(''):'<div class="mute">Semua stok aman.</div>'}`;
-}
+  const bon=r.bon,men=r.stok_menipis;
+  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Laporan</button></div>
+  <h2 class="rpjudul">Laporan</h2>
+  <div class="rpgrid">
+   <div>
+    <div class="rphero"><small>Omzet hari ini</small><b>${rp(r.hari.omzet)}</b><span class="rppill">${r.hari.motor} transaksi</span></div>
+    <div class="rprow2">
+     <div class="rpbox"><small>Laba kasar hari ini</small><b>${rp(r.hari.laba)}</b></div>
+     <div class="rpbox${r.bon_total>0?' warn':''}"><small>Bon belum lunas</small><b>${rp(r.bon_total)}</b></div>
+    </div>
+    <div class="rpbox rpbulan"><small>Bulan ini</small><b>${rp(r.bulan.omzet)}</b>
+     <div class="rpsub"><span>Laba kasar <strong>${rp(r.bulan.laba)}</strong></span><span>Motor <strong>${r.bulan.motor}</strong></span></div></div>
+   </div>
+   <div>
+    <div class="rpsec"><h3>Bon belum lunas</h3>${bon.length?`<span class="rpcnt">${bon.length}</span>`:''}</div>
+    ${bon.length?bon.map(o=>`<div class="rpitem"><div class="rpit"><strong>${esc(o.nama)}</strong><small>${esc(o.plat)} · ${rp(o.total)}</small></div><button class="btn pri" data-act="lunasi" data-v="${o.id}">Lunasi</button></div>`).join(''):'<div class="rpkosong">Semua bon sudah lunas</div>'}
+    <div class="rpsec"><h3>Stok menipis</h3>${men.length?`<span class="rpcnt">${men.length}</span>`:''}</div>
+    ${men.length?men.map(p=>`<div class="rpitem"><div class="rpit"><strong>${esc(p.nama)}</strong></div><span class="badge-low">Sisa ${p.stok}</span></div>`).join(''):'<div class="rpkosong">Semua stok aman</div>'}
+   </div>
+  </div>`;}
 
 
 /* ---------- akun kasir (khusus owner, lewat fungsi server) ---------- */
