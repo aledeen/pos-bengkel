@@ -502,9 +502,13 @@ body.home .top{display:none}
 @media (min-width:900px){.bt b{font-size:24px}}
 @media (max-width:599px){.bt b{font-size:17px;letter-spacing:0}}
 @media (max-width:599px){.bt[data-v=pengaturan] b{font-size:14px}}
-.cats{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;scrollbar-width:none}
-.cats::-webkit-scrollbar{display:none}
-.cats .chip{flex:none;white-space:nowrap;padding:8px 14px;font-weight:600}
+.sbar{position:relative;margin-bottom:12px}
+.sbar input{padding-left:44px;padding-right:56px}
+.sbar .mg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.sbar .fbtn{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.sbar .fbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.sbar .fbtn.on{background:var(--accent);color:#fff}
+.schev.ck svg{stroke:var(--accent);stroke-width:2.6}
 </style>
 
 <header class="top">
@@ -687,10 +691,14 @@ const cartCount=()=>cartItems().reduce((a,i)=>a+i.qty,0);
 const cartTotal=()=>cartItems().reduce((a,i)=>a+i.harga*i.qty,0);
 const katKey=x=>String(x||'').trim().toLowerCase();
 function katList(arr){const m=new Map();arr.forEach(x=>{const k=katKey(x.kategori);if(k&&!m.has(k))m.set(k,String(x.kategori).trim())});return [...m].sort((a,b)=>a[1].localeCompare(b[1],'id'))}
-function catsHtml(arr,cur,act){
-  const L=katList(arr);if(!L.length)return '';
-  const ck=katKey(cur);
-  return `<div class="cats" role="group" aria-label="Kategori"><button class="chip" data-act="${act}" data-v="" aria-pressed="${!ck}">Semua</button>${L.map(([k,l])=>`<button class="chip" data-act="${act}" data-v="${esc(k)}" aria-pressed="${ck===k}">${esc(l)}</button>`).join('')}</div>`;
+function sbar(id,val,arr,cur,act){
+  const has=katList(arr).length>0,on=!!katKey(cur);
+  return `<div class="field sbar"><svg class="mg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="${id}" type="search" placeholder="Cari" value="${esc(val)}" aria-label="Cari">${has?`<button class="fbtn${on?' on':''}" data-act="katmenu" data-v="${act}" aria-label="Filter kategori${on?' (aktif: '+esc(cur)+')':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:''}</div>`;
+}
+function sKategori(act,arr,cur){
+  const L=katList(arr),ck=katKey(cur);
+  const row=(k,l)=>`<button class="srow pil" data-act="${act}" data-v="${esc(k)}"><span class="stx"><b>${esc(l)}</b></span>${katKey(k)===ck?'<span class="schev ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>':''}</button>`;
+  openSheet(`<h2>Kategori</h2><div class="slist">${row('','Semua')}${L.map(([k,l])=>row(k,l)).join('')}</div>`,false,false,true);
 }
 function katOpts(){const L=katList([...S.jasa,...S.parts]);return `<datalist id="kat-list">${L.map(([k,l])=>`<option value="${esc(l)}">`).join('')}</datalist>`}
 function jtile(t,x){
@@ -711,8 +719,7 @@ function vJual(){
   return `<div class="posw"><div class="posl">
   <div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Kasir</button></div>
   <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="jseg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
-  <div class="field" style="margin-bottom:12px"><input id="j-in" type="search" placeholder="Cari" value="${esc(ui.kq)}" aria-label="Cari"></div>
-  ${catsHtml(f==='jasa'?S.jasa:S.parts,ui.kcat,'kcat')}
+  ${sbar('j-in',ui.kq,f==='jasa'?S.jasa:S.parts,ui.kcat,'kcat')}
   <div class="grid pos" id="jlist">${jlist()}</div></div>
   <aside class="cpanel" id="cartpanel">${panelHtml()}</aside></div>`;
 }
@@ -963,8 +970,7 @@ function vStok(){
   return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Stok</button>${isOwner()?`<button class="addbtn" data-act="tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah</button>`:''}</div>
   ${isOwner()?`<div class="addrow lap"><button class="addbtn" data-act="tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah</button></div>`:''}
   <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="seg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
-  <div class="field" style="margin-bottom:12px"><input id="s-in" type="search" placeholder="Cari" value="${esc(ui.sqS)}" aria-label="Cari"></div>
-  ${catsHtml(f==='jasa'?S.jasa:S.parts,ui.scat,'scat')}
+  ${sbar('s-in',ui.sqS,f==='jasa'?S.jasa:S.parts,ui.scat,'scat')}
   <div class="grid stk2" id="list">${stokList()}</div>
   ${isOwner()?'':`<div class="note">Hanya owner yang bisa mengubah harga dan stok.</div>`}`;
 }
@@ -1346,8 +1352,9 @@ const A={
   },
   dec(k){const q=(ui.cart[k]||0)-1;if(q>0)ui.cart[k]=q;else delete ui.cart[k];updTile(k)},
   jseg(v){ui.kseg=v;ui.kcat='';render()},
-  kcat(v){ui.kcat=v;render()},
-  scat(v){ui.scat=v;render()},
+  katmenu(v){const f=(v==='kcat'?ui.kseg:ui.seg)==='jasa'?S.jasa:S.parts;sKategori(v,f,v==='kcat'?ui.kcat:ui.scat)},
+  kcat(v){ui.kcat=v;closeSheet();render()},
+  scat(v){ui.scat=v;closeSheet();render()},
   checkout(){if(cartCount())sCheckout()},
   cinc(k){readCo();A.tap(k);sCheckout(true)},
   cdec(k){readCo();A.dec(k);if(cartCount())sCheckout(true);else closeSheet()},
@@ -1524,7 +1531,7 @@ const A={
     closeSheet();await reload();toast('Tersimpan.');
   }
 };
-const QUICK=new Set(['kcat','scat','quang','tap','dec','cinc','cdec','jseg']);
+const QUICK=new Set(['katmenu','kcat','scat','quang','tap','dec','cinc','cdec','jseg']);
 let busy=false;
 async function run(fn){
   if(busy)return;busy=true;
