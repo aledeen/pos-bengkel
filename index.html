@@ -64,9 +64,9 @@ button{cursor:pointer}
 .seg button[aria-pressed="true"]{background:#fff;color:#1b2127}
 #view{flex:1;overflow-y:auto;padding:14px 16px 96px}
 .nav{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav button{border:0;background:transparent;padding:10px 2px 9px;font-weight:600;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button{border:0;background:transparent;padding:10px 4px 9px;font-weight:600;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
 .nav button[hidden]{display:none}
-.nav.kasir{grid-template-columns:repeat(3,1fr)}
+.nav.kasir{grid-template-columns:repeat(2,1fr)}
 .navfoot{display:none}
 .av{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:none}
 .me{display:flex;align-items:center;gap:10px;margin-bottom:10px;min-width:0}
@@ -76,8 +76,12 @@ button{cursor:pointer}
 .temaseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 14px}
 .temaseg button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 4px;font-weight:600;font-size:14px}
 .temaseg button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-.nav.owner{grid-template-columns:repeat(5,1fr)}
-#nav-set{display:none}
+.nav.owner{grid-template-columns:repeat(4,1fr)}
+#nav-set,#nav-antrean{display:none}
+.tools{display:flex;align-items:center;gap:2px}
+.gear{position:relative}
+.qn[hidden]{display:none}
+.qn{position:absolute;top:3px;right:1px;min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .gear{border:0;background:transparent;color:var(--mute);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .gear svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .gear[aria-pressed="true"]{background:var(--idle-bg);color:var(--accent)}
@@ -99,10 +103,15 @@ button.card:active{transform:scale(.99)}
 .s-selesai{background:var(--info-bg);color:var(--info)}.s-lunas{background:var(--ok-bg);color:var(--ok)}
 .s-bon{background:var(--bad-bg);color:var(--bad)}.s-batal{background:var(--idle-bg);color:var(--mute);text-decoration:line-through}
 .jt{position:relative}
-.jmain{width:100%;min-height:92px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.jmain{width:100%;min-height:84px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .jmain:active{transform:scale(.98)}
 .jn{font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
-.jp{font-size:13px;color:var(--mute)}
+.jp{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:1px}
+.jp b{font-size:16px;color:var(--ink);font-family:var(--f-display);letter-spacing:.01em}
+.jp small{font-size:12px}
+.jt.on .jp b{color:var(--accent)}
+.grid.pos{gap:12px}
+.cartbar .btn:disabled{opacity:.45}
 .jt.on .jp{padding-right:40px}
 .jt.on .jmain{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .jt.habis .jmain{opacity:.45}
@@ -189,7 +198,7 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;border-radius:10px;text-align:left}
   .nav button[aria-current="page"]{background:var(--card);border:1px solid var(--line)}
   .nav button{font-size:15px}
-  .nav #nav-set{display:flex}
+  .nav #nav-set,.nav #nav-antrean{display:flex}
   .cartbar{position:fixed;left:262px;right:auto;width:min(620px,calc(100vw - 300px));bottom:20px}
   #view.pos{padding-bottom:120px}
   .grid.pos{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
@@ -216,12 +225,13 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 
 <header class="top">
   <div class="brand" id="brand">POS Bengkel</div>
-  <button class="gear" id="gear" data-act="tab" data-v="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <div class="tools"><button class="gear" id="qbtn" data-act="tab" data-v="antrean" aria-label="Antrean motor"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="qn" id="qn" hidden></span></button>
+  <button class="gear" id="gear" data-act="tab" data-v="pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
 </header>
 <main id="view"></main>
 <nav class="nav" id="nav" aria-label="Menu utama">
   <button id="nav-jual" data-act="tab" data-v="jual"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Kasir</button>
-  <button data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
+  <button id="nav-antrean" data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
   <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
   <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ringkasan</button>
   <button id="nav-tim" data-act="tab" data-v="tim"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .6 3 2.6 3 5.5"/></svg>Tim</button>
@@ -359,6 +369,8 @@ function render(){
   if(!S.me)return;
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===ui.tab?'page':'false'));
   $('#gear').setAttribute('aria-pressed',String(ui.tab==='pengaturan'));
+  $('#qbtn').setAttribute('aria-pressed',String(ui.tab==='antrean'));
+  {const n=S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status)).length;const q=$('#qn');q.textContent=n>99?'99+':n;q.hidden=!n}
   $('#brand').textContent=bk().nama;
   const nmU=S.me.nama||'Pengguna';
   $('#av').textContent=nmU.trim().charAt(0).toUpperCase()||'?';
@@ -397,7 +409,7 @@ const cartCount=()=>cartItems().reduce((a,i)=>a+i.qty,0);
 const cartTotal=()=>cartItems().reduce((a,i)=>a+i.harga*i.qty,0);
 function jtile(t,x){
   const k=t+':'+x.id,q=ui.cart[k]||0,habis=t==='part'&&x.stok<=0;
-  return `<div class="jt${q?' on':''}${habis?' habis':''}" data-k="${k}"><button class="jmain" data-act="tap" data-v="${k}"${habis?' disabled':''}><span class="jn">${esc(x.nama)}</span><span class="jp">${rp(x.harga)}${t==='part'?(habis?' · habis':' · stok '+x.stok):''}</span></button>${q?`<span class="bdg">${q}</span><button class="mn" data-act="dec" data-v="${k}" aria-label="Kurangi ${esc(x.nama)}">−</button>`:''}</div>`;
+  return `<div class="jt${q?' on':''}${habis?' habis':''}" data-k="${k}"><button class="jmain" data-act="tap" data-v="${k}"${habis?' disabled':''}><span class="jn">${esc(x.nama)}</span><span class="jp"><b>${rp(x.harga)}</b>${t==='part'?`<small>${habis?'Habis':'Stok '+x.stok}</small>`:''}</span></button>${q?`<span class="bdg">${q}</span><button class="mn" data-act="dec" data-v="${k}" aria-label="Kurangi ${esc(x.nama)}">−</button>`:''}</div>`;
 }
 function jlist(){
   const q=ui.kq.trim().toLowerCase(),f=ui.kseg;
