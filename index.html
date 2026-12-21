@@ -359,6 +359,18 @@ body.home .top{display:none}
 @media (min-width:600px) and (max-width:899px){.bgrid{gap:14px}.bt{min-height:150px}.hname{font-size:48px}}
 @media (min-width:900px){.hhead{padding:30px 28px}.hname{font-size:52px}.bgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px}.bt{min-height:150px;padding:22px 10px}.bt svg{width:40px;height:40px}.bt b{font-size:24px}.bt small{font-size:13px}.hhead{max-width:900px}}
 @media (max-width:1099px){.grid.pos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kh{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 10px}
+.kback{display:inline-flex;align-items:center;gap:2px;border:0;background:transparent;color:var(--ink);font-family:var(--f-display);font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:.02em;padding:2px 8px 2px 0}
+.kback svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.kh .qchip{margin-left:0}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.seg2 button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;font-weight:700;font-size:15px;color:var(--ink)}
+.seg2 button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jmain{align-items:center;text-align:center;justify-content:center}
+.jp{align-items:center}
+.jt.on .jmain{justify-content:flex-start}
+@media (min-width:900px){.kh{display:none}}
+@media (max-width:899px){body.inkasir .top{display:none}}
 </style>
 
 <header class="top">
@@ -413,7 +425,7 @@ const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Luna
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
 let S={bengkel:null,kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
-let ui={sqA:'',sqS:'',tab:'beranda',setPage:null,cart:{},kq:'',kseg:'semua',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
+let ui={sqA:'',sqS:'',tab:'beranda',setPage:null,cart:{},kq:'',kseg:'jasa',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
 const isOwner=()=>S.me?.role==='owner';
@@ -508,7 +520,7 @@ function render(){
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
   if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
     :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
@@ -543,16 +555,19 @@ function jtile(t,x){
   return `<div class="jt${t==='part'?' part':''}${q?' on':''}${habis?' habis':''}" data-k="${k}"><button class="jmain" data-act="tap" data-v="${k}"${habis?' disabled':''}><span class="jn">${esc(x.nama)}</span><span class="jp"><b>${rp(x.harga)}</b>${t==='part'?`<small>${habis?'Habis':'Stok '+x.stok}</small>`:''}</span></button>${q?`<div class="qty"><button class="mn" data-act="dec" data-v="${k}" aria-label="Kurangi ${esc(x.nama)}">−</button><span class="bdg">${q}</span></div>`:''}</div>`;
 }
 function jlist(){
-  const q=ui.kq.trim().toLowerCase(),f=ui.kseg;
-  const J=f!=='part'?S.jasa.filter(x=>x.nama.toLowerCase().includes(q)):[];
-  const P=f!=='jasa'?S.parts.filter(x=>x.nama.toLowerCase().includes(q)):[];
+  const q=ui.kq.trim().toLowerCase(),f=ui.kseg==='part'?'part':'jasa';
+  const J=f==='jasa'?S.jasa.filter(x=>x.nama.toLowerCase().includes(q)):[];
+  const P=f==='part'?S.parts.filter(x=>x.nama.toLowerCase().includes(q)):[];
   if(!J.length&&!P.length)return `<div class="lock" style="grid-column:1/-1">${(S.jasa.length||S.parts.length)?'Tidak ada yang cocok.':'Belum ada jasa atau sparepart. Owner bisa menambahkannya di menu Stok.'}</div>`;
   return J.map(x=>jtile('jasa',x)).join('')+P.map(x=>jtile('part',x)).join('');
 }
 const nAntri=()=>S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status)).length;
 function vJual(){
-  return `<div class="posw"><div class="posl"><div class="field" style="margin-bottom:10px"><input id="j-in" type="search" placeholder="Cari jasa atau sparepart" value="${esc(ui.kq)}" aria-label="Cari"></div>
-  <div class="chips" style="margin-bottom:14px">${[['semua','Semua'],['jasa','Jasa'],['part','Sparepart']].map(([k,l])=>`<button class="chip" data-act="jseg" data-v="${k}" aria-pressed="${ui.kseg===k}">${l}</button>`).join('')}<button class="qchip" data-act="tab" data-v="antrean">Antrean${nAntri()?' <b>'+nAntri()+'</b>':''}</button></div>
+  const f=ui.kseg==='part'?'part':'jasa',n=nAntri();
+  return `<div class="posw"><div class="posl">
+  <div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Kasir</button><button class="qchip" data-act="tab" data-v="antrean">Antrean${n?' <b>'+n+'</b>':''}</button></div>
+  <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="jseg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
+  <div class="field" style="margin-bottom:12px"><input id="j-in" type="search" placeholder="Cari" value="${esc(ui.kq)}" aria-label="Cari"></div>
   <div class="grid pos" id="jlist">${jlist()}</div></div>
   <aside class="cpanel" id="cartpanel">${panelHtml()}</aside></div>`;
 }
