@@ -116,6 +116,7 @@ button.card:active{transform:scale(.99)}
 .jt.on .jmain{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .jt.habis .jmain{opacity:.45}
 
+.cara{margin:6px 0 16px;padding-left:20px;line-height:1.7}
 .qty{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
 .mn{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .bdg{min-width:36px;height:36px;border-radius:18px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;padding:0 10px}
@@ -282,6 +283,16 @@ const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
 const isOwner=()=>S.me?.role==='owner';
 const errMsg=e=>!navigator.onLine?'Tidak ada internet. Coba lagi setelah tersambung.':(e?.message||'Terjadi kesalahan.');
+/* ---------- pasang aplikasi (PWA) ---------- */
+let pwaEvt=null;
+const standalone=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pwaEvt=e});
+window.addEventListener('appinstalled',()=>{pwaEvt=null;toast('Aplikasi terpasang.');if(S.me&&ui.tab==='pengaturan')render()});
+function pasangHtml(){
+  if(standalone())return `<div class="note">Aplikasi ini sudah terpasang di perangkat Anda.</div>`;
+  return `<div class="note">Pasang supaya ikon POS Bengkel ada di layar utama dan terbuka layar penuh, seperti aplikasi biasa.</div><button class="btn pri full" data-act="pasang">Pasang aplikasi</button>`;
+}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)}
 const ok=r=>{if(r.error)throw r.error;return r.data};
 
@@ -347,7 +358,8 @@ function showLogin(msg){
   <div class="field"><label for="l-pass">Password</label>${pwInput('l-pass','current-password')}</div>
   <div id="l-msg" class="lmsg">${esc(msg||'')}</div>
   <button class="btn pri full" id="l-btn" data-act="login">Masuk</button>
-  <div class="mute" style="margin-top:14px">Akun kasir dibuat oleh owner. Lupa password? Minta owner untuk menggantinya.</div>`}</div></div>`;
+  <div class="mute" style="margin-top:14px">Akun kasir dibuat oleh owner. Lupa password? Minta owner untuk menggantinya.</div>`}
+  ${standalone()?'':`<button class="btn full" data-act="pasang" style="margin-top:16px">Pasang aplikasi di perangkat ini</button>`}</div></div>`;
 }
 function hideLogin(){const l=$('#login');l.classList.remove('on');l.innerHTML=''}
 async function enter(user,expect){
@@ -538,6 +550,8 @@ function vPengaturan(){
   <h3 style="margin-top:24px">Printer struk</h3>
   <div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
   <button class="btn full" data-act="bttest">Tes cetak</button>
+  <h3 style="margin-top:24px">Aplikasi</h3>
+  ${pasangHtml()}
   <h3 style="margin-top:24px">Tampilan</h3>
   <div class="temaseg" role="group" aria-label="Tema">${TEMA.map(k=>`<button data-act="tema" data-v="${k}" aria-pressed="${t===k}">${TEMA_L[k]}</button>`).join('')}</div>
   <div class="akun-sec"><h3>Akun</h3>
@@ -771,6 +785,14 @@ const A={
     const b=i.parentElement.querySelector('.eye');b.innerHTML=show?EYE_OFF:EYE;b.setAttribute('aria-pressed',String(show));b.setAttribute('aria-label',show?'Sembunyikan password':'Lihat password');
   },
   tema(v){const n=v&&TEMA.includes(v)?v:TEMA[(TEMA.indexOf(getTema())+1)%3];lsSet('tema',n);applyTema();render()},
+  async pasang(){
+    if(pwaEvt){const e=pwaEvt;pwaEvt=null;e.prompt();try{await e.userChoice}catch(x){}return}
+    const cara=isIOS()
+      ?'<ol class="cara"><li>Buka alamat ini di <b>Safari</b>.</li><li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li><li>Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</li></ol>'
+      :'<ol class="cara"><li>Buka alamat ini di <b>Chrome</b> (bukan browser dalam WhatsApp).</li><li>Ketuk menu <b>⋮</b> di pojok kanan atas.</li><li>Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</li></ol>';
+    openSheet(`<h2>Pasang aplikasi</h2><div class="note">Browser ini belum menyediakan tombol pasang otomatis. Ikuti langkah ini:</div>${cara}<button class="btn pri full" data-act="closesheet">Mengerti</button>`);
+  },
+  closesheet(){closeSheet()},
   tap(k){
     const[t,id]=k.split(':');const x=catSrc(t).find(y=>y.id===id);if(!x)return;
     const q=(ui.cart[k]||0)+1;
