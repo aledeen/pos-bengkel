@@ -22,13 +22,13 @@
   --f-display:'Barlow Condensed','Arial Narrow',sans-serif; --f-body:'Barlow',system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  color-scheme:dark; --bg:#14181c; --card:#1d2329; --ink:#e8ecef; --mute:#9aa6b0; --line:#2f3841;
+  color-scheme:dark; --bg:#000000; --card:#0e1012; --ink:#f1f3f5; --mute:#9ba3ab; --line:#25292d;
   --accent:#ff7a3d; --accent-ink:#1b1209; --steel:#8fb4d1;
-  --ok:#6fd49a; --ok-bg:#16301f; --warn:#f0c25a; --warn-bg:#352a0e; --info:#7cc0ee; --info-bg:#122838; --bad:#ff9189; --bad-bg:#3a1916; --idle-bg:#262d34;}}
+  --ok:#6fd49a; --ok-bg:#16301f; --warn:#f0c25a; --warn-bg:#352a0e; --info:#7cc0ee; --info-bg:#122838; --bad:#ff9189; --bad-bg:#3a1916; --idle-bg:#16191c;}}
 :root[data-theme="dark"]{
-  color-scheme:dark; --bg:#14181c; --card:#1d2329; --ink:#e8ecef; --mute:#9aa6b0; --line:#2f3841;
+  color-scheme:dark; --bg:#000000; --card:#0e1012; --ink:#f1f3f5; --mute:#9ba3ab; --line:#25292d;
   --accent:#ff7a3d; --accent-ink:#1b1209; --steel:#8fb4d1;
-  --ok:#6fd49a; --ok-bg:#16301f; --warn:#f0c25a; --warn-bg:#352a0e; --info:#7cc0ee; --info-bg:#122838; --bad:#ff9189; --bad-bg:#3a1916; --idle-bg:#262d34;}
+  --ok:#6fd49a; --ok-bg:#16301f; --warn:#f0c25a; --warn-bg:#352a0e; --info:#7cc0ee; --info-bg:#122838; --bad:#ff9189; --bad-bg:#3a1916; --idle-bg:#16191c;}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.35;font-variant-numeric:tabular-nums}
@@ -416,7 +416,7 @@ function applyTema(){
   const t=getTema(),r=document.documentElement;
   if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
   const dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#1d2329':'#ffffff');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',dark?'#000000':'#ffffff');
 }
 applyTema();
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
