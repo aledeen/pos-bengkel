@@ -226,7 +226,7 @@ async function loadAll(){
     sb.from('jasa').select('id,nama,harga').eq('aktif',true).order('nama'),
     sb.from('parts').select('id,nama,harga,stok,min_stok').eq('aktif',true).order('nama'),
     sb.from('mekanik').select('nama').eq('aktif',true).order('nama'),
-    sb.from('orders').select('id,plat,nama,keluhan,mekanik,status,metode,created_at,order_items(id,tipe,ref_id,nama,harga,qty)')
+    sb.from('orders').select('id,plat,nama,keluhan,mekanik,status,metode,created_at,wa,order_items(id,tipe,ref_id,nama,harga,qty)')
       .or(`status.in.(antri,dikerjakan,selesai),created_at.gte.${since}`).order('created_at',{ascending:false}),
     sb.from('pengaturan').select('nama,alamat,telp').maybeSingle()
   ]);
@@ -446,6 +446,7 @@ function sNew(){
   <div class="field"><label for="f-plat">Plat nomor (opsional)</label><input id="f-plat" placeholder="B 1234 ABC" autocapitalize="characters"></div>
   <div class="field"><label for="f-kel">Keluhan atau pekerjaan</label><input id="f-kel" placeholder="Contoh: ganti oli, rem blong"></div>
   <div class="field"><label for="f-nama">Nama pelanggan (opsional)</label><input id="f-nama"></div>
+  <div class="field"><label for="f-wa">Nomor WhatsApp pelanggan (opsional)</label><input id="f-wa" type="tel" inputmode="tel" placeholder="0812xxxxxxxx"></div>
   <div class="field"><label for="f-mek">Mekanik</label><input id="f-mek" list="dl-mek" placeholder="Pilih atau ketik nama baru"><datalist id="dl-mek">${S.mekanik.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>
   <button class="btn pri full" data-act="create">Masuk antrean</button>`);
 }
@@ -507,12 +508,50 @@ function strukText(o){
   L.push('--------------------------------','TOTAL  '+rp(total(o)),'Bayar  '+(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':''),'','Terima kasih. Hati-hati di jalan!');
   return L.join('\n');
 }
+const normWa=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d.length>=9&&d.length<=15?d:''};
 function strukHtml(o){
   return `<h3 style="margin-top:6px">Struk</h3><pre class="struk">${esc(strukText(o))}</pre>
-  <div class="row" style="margin-bottom:8px"><button class="btn pri" style="flex:1" data-act="wa" data-v="${o.id}">Salin untuk WhatsApp</button><button class="btn" style="flex:1" data-act="bt" data-v="${o.id}">Cetak Bluetooth</button></div>
-  <button class="btn full" style="margin-bottom:12px" data-act="cetak" data-v="${o.id}">Cetak lewat aplikasi printer</button>`;
+  <div class="field"><label for="st-wa">Nomor WhatsApp pelanggan (opsional)</label><input id="st-wa" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="${esc(o.wa||'')}"></div>
+  <button class="btn pri full" style="margin-bottom:8px" data-act="kirimwa" data-v="${o.id}">Kirim struk ke WhatsApp</button>
+  <div class="row" style="margin-bottom:8px"><button class="btn" style="flex:1" data-act="bt" data-v="${o.id}">Cetak Bluetooth</button><button class="btn" style="flex:1" data-act="cetak" data-v="${o.id}">Cetak via aplikasi</button></div>
+  <button class="btn full" style="margin-bottom:12px" data-act="wa" data-v="${o.id}">Salin teks struk</button>`;
 }
 
+/* ---------- struk sebagai gambar (untuk dikirim ke WhatsApp) ---------- */
+function strukCanvas(o){
+  const B=bk(),W=384,P=22,FS=15,LH=21,SC=2,IW=W-2*P,mono='ui-monospace,Menlo,Consolas,"Courier New",monospace';
+  const m=document.createElement('canvas').getContext('2d');m.font=FS+'px '+mono;
+  const cw=m.measureText('M').width,cols=Math.floor(IW/cw);
+  const wrapT=t=>{t=String(t??'');const out=[];while(t.length>cols){let k=t.lastIndexOf(' ',cols);if(k<6)k=cols;out.push(t.slice(0,k).trimEnd());t=t.slice(k).trimStart()}out.push(t);return out};
+  const R=[];const sp=h=>R.push({k:'sp',h});
+  const T=(t,al='l',b=false)=>wrapT(t).forEach(x=>R.push({k:'t',t:x,al,b}));
+  const LR=(l,r,b=false)=>{const room=cols-r.length-1;const ls=wrapT(l.length>room?l.slice(0,room):l);R.push({k:'lr',l:ls[0],r,b})};
+  const rule=()=>R.push({k:'rule'});
+  T(B.nama,'c',true);if(B.alamat)T(B.alamat,'c');if(B.telp)T(B.telp,'c');
+  rule();
+  T(new Date(o.t).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+jam(o.t));
+  T('Plat: '+(o.plat||'-')+(o.nama?'  ('+o.nama+')':''));
+  rule();
+  o.items.forEach(i=>{T(i.nama);LR('  '+i.qty+' x '+rp(i.harga),rp(i.qty*i.harga))});
+  rule();
+  LR('TOTAL',rp(total(o)),true);
+  LR('Bayar',(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':''));
+  sp(10);T('Terima kasih.','c');T('Hati-hati di jalan!','c');
+  const H=P*2+R.reduce((a,r)=>a+(r.k==='sp'?r.h:r.k==='rule'?LH*0.7:LH),0);
+  const c=document.createElement('canvas');c.width=W*SC;c.height=Math.ceil(H)*SC;
+  const g=c.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='middle';
+  let y=P;
+  R.forEach(r=>{
+    if(r.k==='sp'){y+=r.h;return}
+    if(r.k==='rule'){g.fillRect(P,y+LH*0.35,IW,1);y+=LH*0.7;return}
+    g.font=(r.b?'bold ':'')+FS+'px '+mono;const cy=y+LH/2;
+    if(r.k==='lr'){g.textAlign='left';g.fillText(r.l,P,cy);g.textAlign='right';g.fillText(r.r,W-P,cy)}
+    else{g.textAlign=r.al==='c'?'center':'left';g.fillText(r.t,r.al==='c'?W/2:P,cy)}
+    y+=LH;
+  });
+  return c;
+}
+const canvasBlob=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Gagal membuat gambar struk.')),'image/png'));
 /* ---------- cetak: ESC/POS lewat Bluetooth LE ---------- */
 const PW=32; /* lebar kertas 58 mm = 32 karakter */
 const ascii=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'?');
@@ -643,7 +682,7 @@ const A={
   async create(){
     const plat=$('#f-plat').value.trim().toUpperCase(),keluhan=$('#f-kel').value.trim(),nama=$('#f-nama').value.trim(),mekanik=$('#f-mek').value.trim();
     if(!plat&&!keluhan){toast('Isi plat nomor atau keluhan dulu.');return}
-    ok(await sb.from('orders').insert({plat,nama,keluhan,mekanik}));
+    ok(await sb.from('orders').insert({plat,nama,keluhan,mekanik,wa:normWa($('#f-wa').value)||null}));
     if(mekanik&&!S.mekanik.includes(mekanik))await sb.from('mekanik').insert({nama:mekanik});
     ui.filter='aktif';closeSheet();await reload();toast('Motor masuk antrean.');
   },
@@ -693,6 +732,21 @@ const A={
   async lunasi(v){ok(await sb.rpc('lunasi_bon',{p_order:v}));await reload();toast('Bon dilunasi.')},
   async void(v){ok(await sb.rpc('void_order',{p_order:v}));await reload();toast('Transaksi dibatalkan, stok dikembalikan.')},
   wa(v){const t=strukText(getO(v));(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>toast('Struk disalin. Tempel di WhatsApp.')).catch(()=>toast('Salin manual dari kotak struk di atas.'))},
+  async kirimwa(v){
+    const o=getO(v);if(!o)return;
+    const num=normWa($('#st-wa')?.value||o.wa);
+    const blob=await canvasBlob(strukCanvas(o));
+    const nmf=('struk-'+(o.plat||'bengkel')).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.png';
+    const file=new File([blob],nmf,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:bk().nama});}
+      catch(e){if(e&&e.name==='AbortError')return;throw e}
+      return;
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nmf;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    window.open('https://wa.me/'+(num||'')+'?text='+encodeURIComponent('Struk '+bk().nama+' terlampir.'),'_blank','noopener');
+    toast('Gambar struk diunduh. Lampirkan di chat WhatsApp.');
+  },
   async bt(v){const o=getO(v);if(!o)return;await btSend(escpos(o));toast('Struk dikirim ke printer.')},
   async bttest(){await btSend(escpos({t:Date.now(),plat:'B 1234 XYZ',nama:'Tes cetak',metode:'Tunai',status:'lunas',items:[{nama:'Ganti oli',harga:15000,qty:1},{nama:'Oli mesin 0.8 L',harga:55000,qty:2}]}));toast('Tes dikirim ke printer.')},
   cetak(v){const o=getO(v);if(!o)return;$('#printarea').textContent=strukText(o);window.print()},
