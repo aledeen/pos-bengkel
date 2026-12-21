@@ -463,7 +463,7 @@ body.home .top{display:none}
 .totbox{display:flex;justify-content:space-between;align-items:center;background:#16191c;color:#fff;border-radius:16px;padding:14px 18px}
 .totbox span{font-size:16px;color:rgba(255,255,255,.75)}
 .totbox b{font-family:var(--f-display);font-size:34px;font-weight:700}
-.pm4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.pm4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .pm4 button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 4px;font-weight:700;font-size:15px}
 .pm4 button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 .tunai .field input.uang{font-family:var(--f-display);font-size:28px;font-weight:700;padding:12px 14px}
@@ -643,11 +643,11 @@ function render(){
   $('#who').innerHTML='<b>'+esc(nmU)+'</b><span>'+(isOwner()?'Owner':'Kasir')+'</span>';
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
-  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim'||ui.tab==='antrean');
+  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='tim'||ui.tab==='antrean');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
-    :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():ui.tab==='bon'?vBon():vRingkasan();
+    :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
   v.classList.toggle('pos',ui.tab==='jual');updBar();
   const ji=$('#j-in');if(ji)ji.addEventListener('input',e=>{ui.kq=e.target.value;$('#jlist').innerHTML=jlist()});
   const si=$('#s-in');
@@ -729,7 +729,7 @@ function sCheckout(keep){
   openSheet(`<div class="cod"><h2>Checkout</h2>
   <div class="cilist">${its.map(i=>`<div class="ci"><div class="ci-top"><span class="ci-nm">${esc(i.nama)}</span><strong class="ci-sub">${rp(i.harga*i.qty)}</strong></div><div class="ci-bot"><span class="mute">${rp(i.harga)} × ${i.qty}</span><div class="q"><button data-act="cdec" data-v="${i.k}" aria-label="Kurangi ${esc(i.nama)}">−</button><span class="qv">${i.qty}</span><button data-act="cinc" data-v="${i.k}" aria-label="Tambah ${esc(i.nama)}">+</button></div></div></div>`).join('')}</div>
   <div class="totbox"><span>Total</span><b>${rp(t)}</b></div>
-  <div class="pm4">${['Tunai','Transfer','QRIS','Bon'].map(m=>`<button data-act="cmetode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
+  <div class="pm4">${['Tunai','Transfer','QRIS'].map(m=>`<button data-act="cmetode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
   ${ui.metode==='Tunai'?tunaiHtml(t,'c-uang'):''}
   ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`:''}
   <div class="cgrid">
@@ -966,19 +966,7 @@ function vBeranda(){
     ${T('antrean','antrean','Antrean',n?n+' motor aktif':'Belum ada')}
     ${T('stok','stok','Stok',low?low+' stok menipis':'Stok aman',low>0)}
     ${own?T('ringkasan','ringkasan','Laporan',r?rp(r.hari.omzet)+' hari ini':'Lihat omzet'):''}
-    ${own?T('bon','bon','Bon',r?(bonT>0?rp(bonT):'Semua lunas'):'Lihat bon',bonT>0):''}
     ${own?T('tim','tim','Tim','Akun kasir'):''}
-  </div>`;
-}
-function vBon(){
-  if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Daftar bon hanya tampil untuk akun owner.</div>`;
-  const r=S.ring;if(!r)return `<div class="lock">Memuat bon...</div>`;
-  const bon=r.bon;
-  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Bon</button></div>
-  <h2 class="rpjudul">Bon</h2>
-  <div class="rpgrid1">
-   <div class="rphero"><small>Bon belum lunas</small><b>${rp(r.bon_total)}</b><span class="rppill">${bon.length} pelanggan</span></div>
-   ${bon.length?bon.map(o=>`<div class="rpitem"><div class="rpit"><strong>${esc(o.nama)}</strong><small>${esc(o.plat)} · ${rp(o.total)}</small></div><button class="btn pri" data-act="lunasi" data-v="${o.id}">Lunasi</button></div>`).join(''):'<div class="rpkosong">Semua bon sudah lunas</div>'}
   </div>`;
 }
 function vRingkasan(){
@@ -1153,7 +1141,7 @@ function chipsHtml(){
 function payHtml(o){
   const t=total(o);ui.payT=t;
   return `<h3 style="margin-top:6px">Pembayaran</h3>
-  <div class="pm4">${['Tunai','Transfer','QRIS','Bon'].map(m=>`<button data-act="metode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
+  <div class="pm4">${['Tunai','Transfer','QRIS'].map(m=>`<button data-act="metode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
   ${ui.metode==='Tunai'?tunaiHtml(t,'f-uang'):''}
   ${ui.metode==='Bon'?`<div class="field"><label for="f-bon">Nama pelanggan (wajib untuk bon)</label><input id="f-bon" value="${esc(o.nama)}"></div>`:''}
   ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`:''}
