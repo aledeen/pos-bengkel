@@ -524,6 +524,14 @@ body.home .top{display:none}
 .kat.all{grid-column:1/-1}
 .kat.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}
 .kat .kc{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.fotobox{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;cursor:pointer;background:var(--card)}
+.fotobox svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linejoin:round}
+.fotobox span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fotobox b{font-size:15px}.fotobox small{font-size:12px;color:var(--mute)}
+.fotobox.has{flex-direction:column;align-items:stretch;border-style:solid;cursor:default;padding:10px}
+.fotobox.has img{width:100%;max-height:120px;object-fit:contain;border-radius:8px;background:var(--idle-bg)}
+.fotoact{display:flex;gap:8px;justify-content:center;margin-top:8px}.fotoact .chip{cursor:pointer}
+.buktiw{margin-bottom:12px;cursor:zoom-in;font-size:13px;color:var(--mute)}.buktiw img{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:var(--idle-bg)}
 </style>
 
 <header class="top">
@@ -604,7 +612,7 @@ async function loadAll(){
     sb.from('jasa').select('id,nama,harga,kategori').eq('aktif',true).order('nama'),
     sb.from('parts').select('id,nama,harga,stok,min_stok,kategori').eq('aktif',true).order('nama'),
     sb.from('mekanik').select('nama').eq('aktif',true).order('nama'),
-    sb.from('orders').select('id,plat,nama,keluhan,mekanik,status,metode,created_at,wa,order_items(id,tipe,ref_id,nama,harga,qty)')
+    sb.from('orders').select('id,plat,nama,keluhan,mekanik,status,metode,created_at,wa,bukti,order_items(id,tipe,ref_id,nama,harga,qty)')
       .or(`status.in.(antri,dikerjakan,selesai),created_at.gte.${since}`).order('created_at',{ascending:false}),
     sb.from('pengaturan').select('nama,alamat,telp').maybeSingle()
   ]);
@@ -761,6 +769,32 @@ function readCo(){ui.co={plat:$('#c-plat')?.value??ui.co.plat,nama:$('#c-nama')?
 function rb(n){return 'Rp'+Math.abs(n).toLocaleString('id-ID')}
 const fmtN=v=>{const d=String(v??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d?Number(d).toLocaleString('id-ID'):''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('[data-money]'))return;const f=fmtN(el.value);if(el.value!==f){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(_){}}});
+const CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function fotoHtml(){
+  if(ui.foto)return `<div class="fotobox has"><img src="${ui.foto.url}" alt="Foto bukti pembayaran"><div class="fotoact"><label class="chip">Ganti foto<input type="file" accept="image/*" capture="environment" data-foto hidden></label><button class="chip" data-act="fotodel">Hapus</button></div></div>`;
+  return `<label class="fotobox"><input type="file" accept="image/*" capture="environment" data-foto hidden>${CAM}<span><b>Foto bukti pembayaran</b><small>Opsional. Ketuk untuk membuka kamera.</small></span></label>`;
+}
+function kecilkan(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('gagal')),'image/jpeg',.72)};
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('gagal'))};im.src=u})}
+function rerenderFoto(){if(ui.sheet?.k==='checkout'){readCo();sCheckout(true)}else if(ui.sheet?.k==='order')sOrder(ui.sheet.id)}
+document.addEventListener('change',async e=>{const el=e.target;if(!el.matches||!el.matches('[data-foto]')||!el.files?.[0])return;
+  try{const b=await kecilkan(el.files[0]);if(ui.foto)URL.revokeObjectURL(ui.foto.url);ui.foto={blob:b,url:URL.createObjectURL(b)};rerenderFoto()}
+  catch(_){toast('Foto tidak bisa dibaca. Coba ambil lagi.')}});
+async function simpanBukti(oid){
+  const f=ui.foto,m=ui.metode;ui.foto=null;if(!f||!(m==='Transfer'||m==='QRIS'))return true;
+  try{const path=oid+'.jpg';
+    ok(await sb.storage.from('bukti').upload(path,f.blob,{contentType:'image/jpeg',upsert:true}));
+    ok(await sb.from('orders').update({bukti:path}).eq('id',oid));return true}
+  catch(_){return false}
+}
+async function tampilBukti(o){
+  const img=$('#bukti-img');if(!img||!o.bukti)return;
+  try{const r=await sb.storage.from('bukti').createSignedUrl(o.bukti,3600);const u=r?.data?.signedUrl;
+    if(u){img.src=u;img.hidden=false;$('#bukti-w').onclick=()=>window.open(u,'_blank')}else $('#bukti-w').textContent='Foto bukti tidak bisa dimuat.'}
+  catch(_){$('#bukti-w').textContent='Foto bukti tidak bisa dimuat.'}
+}
 function tunaiHtml(t,id){
   const q=[...new Set([t,...[10000,20000,50000,100000,200000].filter(x=>x>t)])].slice(0,4);
   return `<div class="tunai"><div class="field"><label for="${id}">Uang diterima</label><input id="${id}" class="uang" data-money inputmode="numeric" autocomplete="off" value="${fmtN(ui.uang)}" placeholder="${fmtN(t)}"></div>
@@ -771,6 +805,7 @@ function updKembali(){const k=$('#kemb');if(!k)return;const t=ui.payT||0,u=parse
   k.className='kbox'+(u?(u>=t?' ok':' kurang'):'');
   k.innerHTML=u?(u>=t?`<span>Kembalian</span><b>${rp(u-t)}</b>`:`<span>Kurang</span><b>${rp(t-u)}</b>`):`<span>Kembalian</span><b>—</b>`}
 function sCheckout(keep){
+  if(!keep&&ui.foto){URL.revokeObjectURL(ui.foto.url);ui.foto=null}
   const its=cartItems(),t=cartTotal();ui.sheet={k:'checkout'};
   ui.payT=t;
   openSheet(`<div class="cod"><h2>Checkout</h2>
@@ -778,7 +813,7 @@ function sCheckout(keep){
   <div class="totbox"><span>Total</span><b>${rp(t)}</b></div>
   <div class="pm4">${['Tunai','Transfer','QRIS'].map(m=>`<button data-act="cmetode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
   ${ui.metode==='Tunai'?tunaiHtml(t,'c-uang'):''}
-  ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`:''}
+  ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`+fotoHtml():''}
   <div class="cgrid">
   <div class="field"><label for="c-plat">Plat nomor</label><input id="c-plat" placeholder="B 1234 ABC" autocapitalize="characters" value="${esc(ui.co.plat)}"></div>
   <div class="field"><label for="c-nama">${ui.metode==='Bon'?'Nama (wajib untuk bon)':'Nama pelanggan'}</label><input id="c-nama" value="${esc(ui.co.nama)}"></div>
@@ -1180,11 +1215,13 @@ function sOrder(id){
   }
   h+=`<div class="tot"><span>Total</span><span>${rp(total(o))}</span></div>`;
   if(!done&&o.items.length)h+=payHtml(o);
+  if(o.bukti&&(o.status==='lunas'||o.status==='bon'))h+=`<h3 style="margin-top:10px">Bukti pembayaran</h3><div id="bukti-w" class="buktiw"><img id="bukti-img" alt="Foto bukti pembayaran" hidden></div>`;
   if(o.status==='lunas'||o.status==='bon')h+=strukHtml(o);
   if(o.status==='bon')h+=`<button class="btn pri full" data-act="lunasi" data-v="${o.id}" style="margin-bottom:8px">Lunasi bon</button>`;
   if((o.status==='lunas'||o.status==='bon')&&isOwner())h+=`<button class="btn dng full" data-act="void" data-v="${o.id}">Batalkan transaksi (stok kembali)</button>`;
   if((o.status==='lunas'||o.status==='bon')&&!isOwner())h+=`<div class="note">Hanya owner yang bisa membatalkan transaksi yang sudah dibayar.</div>`;
   openSheet(h,was);
+  tampilBukti(o);
   const f=$('#f-q');if(f)f.addEventListener('input',e=>{ui.q=e.target.value;$('#chips').innerHTML=chipsHtml()});
   const u=$('#f-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value.replace(/\D/g,'');updKembali()});updKembali()}
 }
@@ -1200,7 +1237,7 @@ function payHtml(o){
   <div class="pm4">${['Tunai','Transfer','QRIS'].map(m=>`<button data-act="metode" data-v="${m}" aria-pressed="${ui.metode===m}">${m}</button>`).join('')}</div>
   ${ui.metode==='Tunai'?tunaiHtml(t,'f-uang'):''}
   ${ui.metode==='Bon'?`<div class="field"><label for="f-bon">Nama pelanggan (wajib untuk bon)</label><input id="f-bon" value="${esc(o.nama)}"></div>`:''}
-  ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`:''}
+  ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`+fotoHtml():''}
   <button class="btn pri full" data-act="pay" data-v="${o.id}">${ui.metode==='Bon'?'Catat sebagai bon':'Bayar'} ${rp(t)}</button>`;
 }
 function strukText(o){
@@ -1399,10 +1436,12 @@ const A={
     if(ui.metode==='Tunai'){const u=parseInt(ui.uang)||0;if(u&&u<t){toast('Uang diterima kurang '+rp(t-u)+'.');return}}
     const oid=ok(await sb.rpc('checkout_langsung',{p_items:its.map(i=>({tipe:i.t,ref_id:i.id,qty:i.qty})),p_metode:ui.metode,p_plat:ui.co.plat||'',p_nama:nama,p_wa:normWa(ui.co.wa)||null}));
     const bon=ui.metode==='Bon';
+    const fotoOk=await simpanBukti(oid);
     ui.cart={};ui.co={plat:'',nama:'',wa:''};ui.uang='';
     await reload();closeSheet();if(getO(oid))sOrder(oid);
-    toast(bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
+    toast(!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
   },
+  fotodel(){if(ui.foto)URL.revokeObjectURL(ui.foto.url);ui.foto=null;rerenderFoto()},
   setpage(v){ui.setPage=v;render();$('#view').scrollTop=0},
   akpage(v){ui.akPage=v;render();$('#view').scrollTop=0},
   akback(){ui.akPage=null;render();$('#view').scrollTop=0},
@@ -1460,7 +1499,7 @@ const A={
   },
   close(){closeSheet()},
   new(){sNew()},
-  open(v){ui.q='';ui.newItem=false;ui.uang='';sOrder(v)},
+  open(v){ui.q='';ui.newItem=false;ui.uang='';if(ui.foto){URL.revokeObjectURL(ui.foto.url);ui.foto=null}sOrder(v)},
   async create(){
     const plat=$('#f-plat').value.trim().toUpperCase(),keluhan=$('#f-kel').value.trim(),nama=$('#f-nama').value.trim(),mekanik=$('#f-mek').value.trim();
     if(!plat&&!keluhan){toast('Isi plat nomor atau keluhan dulu.');return}
@@ -1509,7 +1548,8 @@ const A={
     if(ui.metode==='Bon'){nama=($('#f-bon').value||'').trim();if(!nama){toast('Nama pelanggan wajib diisi untuk bon.');return}}
     if(ui.metode==='Tunai'){const u=parseInt(ui.uang)||0;if(u&&u<t){toast('Uang diterima kurang '+rp(t-u)+'.');return}}
     ok(await sb.rpc('bayar_order',{p_order:v,p_metode:ui.metode,p_nama:nama}));
-    ui.uang='';await reload();toast(ui.metode==='Bon'?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
+    const fotoOk=await simpanBukti(v);
+    ui.uang='';await reload();toast(!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':ui.metode==='Bon'?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
   },
   async lunasi(v){ok(await sb.rpc('lunasi_bon',{p_order:v}));await reload();toast('Bon dilunasi.')},
   async void(v){ok(await sb.rpc('void_order',{p_order:v}));await reload();toast('Transaksi dibatalkan, stok dikembalikan.')},
