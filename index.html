@@ -694,13 +694,13 @@ const cartTotal=()=>cartItems().reduce((a,i)=>a+i.harga*i.qty,0);
 const katKey=x=>String(x||'').trim().toLowerCase();
 function katList(arr){const m=new Map();arr.forEach(x=>{const k=katKey(x.kategori);if(k&&!m.has(k))m.set(k,String(x.kategori).trim())});return [...m].sort((a,b)=>a[1].localeCompare(b[1],'id'))}
 function sbar(id,val,arr,cur,act){
-  const has=katList(arr).length>0,on=!!katKey(cur);
+  const has=true,on=!!katKey(cur);
   return `<div class="field sbar"><svg class="mg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg><input id="${id}" type="search" placeholder="Cari" value="${esc(val)}" aria-label="Cari">${has?`<button class="fbtn${on?' on':''}" data-act="katmenu" data-v="${act}" aria-label="Filter kategori${on?' (aktif: '+esc(cur)+')':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:''}</div>`;
 }
 function sKategori(act,arr,cur){
   const L=katList(arr),ck=katKey(cur);
   const row=(k,l)=>`<button class="srow pil" data-act="${act}" data-v="${esc(k)}"><span class="stx"><b>${esc(l)}</b></span>${katKey(k)===ck?'<span class="schev ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>':''}</button>`;
-  openSheet(`<h2>Kategori</h2><div class="slist">${row('','Semua')}${L.map(([k,l])=>row(k,l)).join('')}</div>`,false,false,true);
+  openSheet(`<h2>Kategori</h2>${L.length?`<div class="slist">${row('','Semua')}${L.map(([k,l])=>row(k,l)).join('')}</div>`:`<div class="mute" style="margin-bottom:14px">Belum ada barang yang punya kategori.${isOwner()?' Isi kolom Kategori saat impor Excel, atau buka barangnya di Stok dan isi Kategori.':' Minta owner mengisinya.'}</div><button class="btn full" data-act="closesheet">Tutup</button>`}`,false,false,true);
 }
 function katOpts(){const L=katList([...S.jasa,...S.parts]);return `<datalist id="kat-list">${L.map(([k,l])=>`<option value="${esc(l)}">`).join('')}</datalist>`}
 function jtile(t,x){
