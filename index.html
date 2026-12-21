@@ -107,6 +107,28 @@ button.card:active{transform:scale(.99)}
 .tot{display:flex;justify-content:space-between;font-family:var(--f-display);font-weight:700;font-size:26px;margin:12px 0}
 pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;padding:12px;font-size:12.5px;line-height:1.35;white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;margin:8px 0 12px}
 #toast{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;display:none;max-width:90%;text-align:center}
+
+/* Tampilan laptop: menu jadi sidebar kiri, konten melebar, panel detail masuk dari kanan */
+@media (min-width:900px){
+  #app{max-width:none;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"top top" "nav view";border:0}
+  .top{grid-area:top;padding:14px 28px}
+  .brand{font-size:26px}
+  .nav{grid-area:nav;grid-template-columns:1fr;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:16px 12px}
+  .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;border-radius:10px;text-align:left}
+  .nav button[aria-current="page"]{background:var(--card);border:1px solid var(--line)}
+  #view{grid-area:view;padding:24px 32px 96px}
+  #view .field input[type=search]{max-width:420px}
+  #list:not(.grid){display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px;align-items:start}
+  #list:not(.grid) .card{margin:0}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:12px}
+  #view>.tile,#view>.card,#view>.mute,#view>.note{max-width:620px}
+  .fab{position:fixed;right:32px;bottom:28px}
+  #scrim{position:fixed}
+  #sheet{position:fixed;top:0;bottom:0;left:auto;right:0;width:480px;max-width:100%;max-height:none;border-radius:0;border-left:1px solid var(--line);padding:24px 24px 32px}
+  .grab{display:none}
+  #toast{position:fixed;bottom:28px}
+}
 </style>
 
 <header class="top">
