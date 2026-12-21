@@ -1247,10 +1247,7 @@ function sOrder(id){
   const step=o.status==='antri'?['dikerjakan','Mulai dikerjakan']:o.status==='dikerjakan'?['selesai','Tandai selesai']:null;
   if(done){
     let k=kartuStruk(o);
-    if(o.status!=='batal')k+=`<div class="rc-act"><div class="field"><label for="st-wa">Nomor WhatsApp pelanggan (opsional)</label><input id="st-wa" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="${esc(o.wa||'')}"></div>
-      <button class="btn pri full" style="margin-bottom:8px" data-act="kirimwa" data-v="${o.id}">Kirim struk ke WhatsApp</button>
-      <div class="row" style="margin-bottom:8px"><button class="btn" style="flex:1" data-act="bt" data-v="${o.id}">Cetak Bluetooth</button><button class="btn" style="flex:1" data-act="cetak" data-v="${o.id}">Cetak via aplikasi</button></div>
-      <button class="btn full" style="margin-bottom:12px" data-act="wa" data-v="${o.id}">Salin teks struk</button></div>`;
+    if(o.status!=='batal')k+=`<button class="btn pri full" style="margin-bottom:12px" data-act="bt" data-v="${o.id}">Cetak struk Bluetooth</button>`;
     if(o.bukti)k+=`<h3 style="margin-top:4px">Bukti pembayaran</h3><div id="bukti-w" class="buktiw"><img id="bukti-img" alt="Foto bukti pembayaran" hidden></div>`;
     if(o.status==='bon')k+=`<button class="btn pri full" data-act="lunasi" data-v="${o.id}" style="margin-bottom:8px">Lunasi bon</button>`;
     if((o.status==='lunas'||o.status==='bon')&&isOwner())k+=`<button class="btn dng full" data-act="void" data-v="${o.id}">Batalkan transaksi (stok kembali)</button>`;
