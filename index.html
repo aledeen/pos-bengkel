@@ -606,7 +606,7 @@ function render(){
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
   if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='bon');
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='bon'||ui.tab==='tim');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
     :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():ui.tab==='bon'?vBon():vRingkasan();
@@ -967,7 +967,8 @@ async function refreshKasir(){const d=await kasirCall({action:'list'});S.kasir=d
 function vKasir(){
   if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Hanya owner yang bisa mengelola akun kasir.</div>`;
   const k=S.kasir;
-  return `<h2>Akun kasir</h2>
+  return `<div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Tim</button></div>
+  <h2 class="rpjudul">Akun kasir</h2>
   <div class="note">Kasir bisa mencatat motor, jasa, sparepart, dan pembayaran. Kasir tidak melihat harga modal, laporan, dan tidak bisa membatalkan transaksi.</div>
   ${k===null?'<div class="mute">Memuat akun...</div>':k.length?k.map(x=>`<div class="card"><div><strong>${esc(x.nama||x.email)}</strong><div class="mute">${esc(x.email)}</div></div>
     <div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-act="kasirpass" data-v="${x.id}">Ganti password</button><button class="btn dng" style="flex:1" data-act="kasirdel" data-v="${x.id}">Hapus</button></div></div>`).join(''):'<div class="mute" style="margin-bottom:12px">Belum ada akun kasir.</div>'}
