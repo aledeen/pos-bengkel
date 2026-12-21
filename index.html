@@ -538,6 +538,22 @@ body.home .top{display:none}
 .cetakrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:12px}
 .cetakrow span{display:flex;flex-direction:column;gap:1px}.cetakrow b{font-size:15px}.cetakrow small{font-size:12px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+.rcpt{position:relative;background:#fff;color:#1b1b1b;border-radius:6px 6px 0 0;padding:20px 18px 26px;margin:6px 0 22px;box-shadow:0 2px 10px rgba(0,0,0,.14);font-variant-numeric:tabular-nums}
+.rcpt::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/14px 9px,linear-gradient(225deg,#fff 50%,transparent 50%) 0 0/14px 9px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.1))}
+.rc-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
+.rc-head b{font:700 24px/1.1 var(--f-display);letter-spacing:.02em;text-transform:uppercase}
+.rc-head span{font-size:13px;color:#555}
+.rc-dash{border-top:1.5px dashed #b9b9b9;margin:12px 0}
+.rc-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#555;margin-bottom:6px}
+.rc-st{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:#dff3e7;color:#1f7a45;white-space:nowrap}
+.rc-st.s-bon{background:#fbefcf;color:#946200}.rc-st.s-batal{background:#f8dedb;color:#b3261e}
+.rc-kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:1px 0}.rc-kv span{color:#555}.rc-kv b{font-weight:600;text-align:right}
+.rc-item{padding:5px 0}.rc-n{font-weight:600;font-size:15px;line-height:1.25}
+.rc-d{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:#555;margin-top:1px}.rc-d b{color:#1b1b1b;font-weight:600}
+.rc-total{display:flex;justify-content:space-between;align-items:baseline}.rc-total span{font:600 18px var(--f-display);text-transform:uppercase;letter-spacing:.04em}.rc-total b{font:700 28px var(--f-display)}
+.rc-foot{text-align:center;font-size:13px;color:#666;margin-top:14px}
+.rcpt.batal>*:not(.rc-stamp){opacity:.55}
+.rc-stamp{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #b3261e;color:#b3261e;font:700 28px var(--f-display);letter-spacing:.08em;padding:2px 14px;border-radius:6px;opacity:.85}
 </style>
 
 <header class="top">
@@ -1207,11 +1223,40 @@ function sNew(){
   <div class="field"><label for="f-mek">Mekanik</label><input id="f-mek" list="dl-mek" placeholder="Pilih atau ketik nama baru"><datalist id="dl-mek">${S.mekanik.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>
   <button class="btn pri full" data-act="create">Masuk antrean</button>`);
 }
+function kartuStruk(o){
+  const B=bk(),bon=o.status==='bon',batal=o.status==='batal',d=new Date(o.t);
+  const tgl=d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' · '+jam(o.t);
+  const info=[o.plat?['Plat',o.plat]:null,o.nama?['Pelanggan',o.nama]:null,['Bayar',(o.metode||'-')+(bon?' (belum lunas)':'')]].filter(Boolean);
+  return `<div class="rcpt${batal?' batal':''}">
+    <div class="rc-head"><b>${esc(B.nama)}</b>${B.alamat?`<span>${esc(B.alamat)}</span>`:''}${B.telp?`<span>${esc(B.telp)}</span>`:''}</div>
+    <div class="rc-dash"></div>
+    <div class="rc-meta"><span>${tgl}</span><span class="rc-st s-${o.status}">${LABEL[o.status]}</span></div>
+    ${info.map(([k,v])=>`<div class="rc-kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('')}
+    <div class="rc-dash"></div>
+    ${o.items.map(i=>`<div class="rc-item"><div class="rc-n">${esc(i.nama)}</div><div class="rc-d"><span>${i.qty} × ${rp(i.harga)}</span><b>${rp(i.qty*i.harga)}</b></div></div>`).join('')}
+    <div class="rc-dash"></div>
+    <div class="rc-total"><span>Total</span><b>${rp(total(o))}</b></div>
+    <div class="rc-foot">Terima kasih. Hati-hati di jalan!</div>
+    ${batal?'<div class="rc-stamp">DIBATALKAN</div>':''}
+  </div>`;
+}
 function sOrder(id){
   const o=getO(id);if(!o)return;
   const was=ui.sheet?.k==='order'&&ui.sheet.id===id;ui.sheet={k:'order',id};
   const done=['lunas','bon','batal'].includes(o.status);
   const step=o.status==='antri'?['dikerjakan','Mulai dikerjakan']:o.status==='dikerjakan'?['selesai','Tandai selesai']:null;
+  if(done){
+    let k=kartuStruk(o);
+    if(o.status!=='batal')k+=`<div class="rc-act"><div class="field"><label for="st-wa">Nomor WhatsApp pelanggan (opsional)</label><input id="st-wa" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="${esc(o.wa||'')}"></div>
+      <button class="btn pri full" style="margin-bottom:8px" data-act="kirimwa" data-v="${o.id}">Kirim struk ke WhatsApp</button>
+      <div class="row" style="margin-bottom:8px"><button class="btn" style="flex:1" data-act="bt" data-v="${o.id}">Cetak Bluetooth</button><button class="btn" style="flex:1" data-act="cetak" data-v="${o.id}">Cetak via aplikasi</button></div>
+      <button class="btn full" style="margin-bottom:12px" data-act="wa" data-v="${o.id}">Salin teks struk</button></div>`;
+    if(o.bukti)k+=`<h3 style="margin-top:4px">Bukti pembayaran</h3><div id="bukti-w" class="buktiw"><img id="bukti-img" alt="Foto bukti pembayaran" hidden></div>`;
+    if(o.status==='bon')k+=`<button class="btn pri full" data-act="lunasi" data-v="${o.id}" style="margin-bottom:8px">Lunasi bon</button>`;
+    if((o.status==='lunas'||o.status==='bon')&&isOwner())k+=`<button class="btn dng full" data-act="void" data-v="${o.id}">Batalkan transaksi (stok kembali)</button>`;
+    if((o.status==='lunas'||o.status==='bon')&&!isOwner())k+=`<div class="note">Hanya owner yang bisa membatalkan transaksi yang sudah dibayar.</div>`;
+    openSheet(k,was);tampilBukti(o);return;
+  }
   let h=`<div class="row sp"><span class="plat">${esc(o.plat||'Tanpa plat')}</span><span class="pill s-${o.status}">${LABEL[o.status]}</span></div>
   <div class="mute" style="margin:2px 0 8px">${esc(o.keluhan)} · ${esc(o.mekanik||'-')}${o.nama?' · '+esc(o.nama):''}</div>`;
   if(step)h+=`<button class="btn pri full" data-act="status" data-v="${o.id}|${step[0]}" style="margin-bottom:10px">${step[1]}</button>`;
