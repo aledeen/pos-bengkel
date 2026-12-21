@@ -313,11 +313,12 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   .cartbar{display:none!important}
   #view.pos{padding-bottom:24px}
 }
-#sheet.full{position:fixed;inset:0;left:0;right:0;top:0;bottom:0;width:auto;max-width:none;max-height:none;transform:none;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;z-index:20}
+#sheet.full{position:fixed;inset:0;left:0;right:0;top:0;bottom:0;width:auto;max-width:none;max-height:none;transform:none;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;overflow-y:auto;z-index:20}
 #sheet.full .grab{display:none}
-#sheet.full>.fullin{flex:1;overflow-y:auto;width:100%;max-width:720px;margin:0 auto;padding:16px 16px 24px}
-#sheet.full .fullbar{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#sheet.full>.fullin{flex:1 0 auto;width:100%;max-width:720px;margin:0 auto;padding:16px 16px 24px}
+#sheet.full .fullbar{flex:none;position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 #sheet.full .fullbar .fullin{max-width:720px;margin:0 auto}
+@media (min-width:900px){#sheet.full>.fullin,#sheet.full .fullbar .fullin{max-width:1180px;padding-left:32px;padding-right:32px}#sheet.full .fullbar .fullin{padding-top:0;padding-bottom:0}#sheet.full .fullbar .btn{max-width:420px;margin:0 auto;display:block}#sheet.full .imlist{display:grid;grid-template-columns:1fr 1fr;column-gap:0;border-radius:12px;overflow:hidden}#sheet.full .imrow{border-bottom:1px solid var(--line)}#sheet.full .imrow:nth-child(odd){border-right:1px solid var(--line)}}
 #sheet.full .imlist{max-height:none;overflow:visible}
 </style>
 
