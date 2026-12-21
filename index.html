@@ -92,7 +92,7 @@ button{cursor:pointer}
 .temaseg button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:10px 4px;font-weight:600;font-size:14px}
 .temaseg button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .nav.owner{grid-template-columns:repeat(4,1fr)}
-#nav-set,#nav-antrean{display:none}
+#nav-set,#nav-antrean,#nav-akun{display:none}
 .tools{display:flex;align-items:center;gap:2px}
 .gear{position:relative}
 .qn[hidden]{display:none}
@@ -278,7 +278,7 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;border-radius:10px;text-align:left}
   .nav button[aria-current="page"]{background:var(--card);border:1px solid var(--line)}
   .nav button{font-size:15px}
-  .nav #nav-set,.nav #nav-antrean{display:flex}
+  .nav #nav-set,.nav #nav-antrean,.nav #nav-akun{display:flex}
   .cartbar{position:fixed;left:262px;right:auto;width:min(620px,calc(100vw - 300px));bottom:20px;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:10px 12px 10px 16px}
   #view.pos{padding-bottom:110px}
   .qchip{display:none}
@@ -353,8 +353,9 @@ body.home .top{display:none}
 .bt small.warn{color:var(--bad);font-weight:600}
 @media (max-width:899px){
   .nav,.nav.kasir,.nav.owner{grid-template-columns:repeat(2,1fr)}
-  .nav button:not(#nav-home):not(#nav-set){display:none}
-  .nav #nav-set{display:flex}
+  .nav button:not(#nav-home):not(#nav-akun){display:none}
+  .nav #nav-akun{display:flex}
+  .nav #nav-set{display:none}
 }
 @media (min-width:600px) and (max-width:899px){.bgrid{gap:14px}.bt{min-height:150px}.hname{font-size:48px}}
 @media (min-width:900px){.hhead{padding:30px 28px}.hname{font-size:52px}.bgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px}.bt{min-height:150px;padding:22px 10px}.bt svg{width:40px;height:40px}.bt b{font-size:24px}.bt small{font-size:13px}.hhead{max-width:900px}}
@@ -501,9 +502,6 @@ body.home .top{display:none}
 @media (min-width:900px){.bt b{font-size:24px}}
 @media (max-width:599px){.bt b{font-size:17px;letter-spacing:0}}
 @media (max-width:599px){.bt[data-v=pengaturan] b{font-size:14px}}
-#nav-set .ph{display:inline}#nav-set .lp{display:none}
-#nav-set svg.ph{display:block}
-@media (min-width:900px){#nav-set .ph{display:none!important}#nav-set .lp{display:inline}#nav-set svg.lp{display:block}}
 </style>
 
 <header class="top">
@@ -519,7 +517,8 @@ body.home .top{display:none}
   <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
   <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Laporan</button>
   <button id="nav-tim" data-act="tab" data-v="tim"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .6 3 2.6 3 5.5"/></svg>Tim</button>
-  <button id="nav-set" data-act="tab" data-v="pengaturan"><svg viewBox="0 0 24 24" class="lp"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><svg viewBox="0 0 24 24" class="ph"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span class="lp">Pengaturan</span><span class="ph">Akun</span></button>
+  <button id="nav-set" data-act="tab" data-v="pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan</button>
+  <button id="nav-akun" data-act="tab" data-v="akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Akun</button>
   <div class="navfoot"><div class="me"><span class="av" id="av"></span><div id="who" class="whoin"></div></div><div class="row"><button class="btn" data-act="tema" id="tema-btn"></button><button class="btn dng" data-act="logout">Keluar</button></div></div>
 </nav>
 <div id="printarea" aria-hidden="true"></div>
@@ -653,10 +652,10 @@ function render(){
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
   $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
   if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
-  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='tim'||ui.tab==='antrean');
+  document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='tim'||ui.tab==='antrean'||ui.tab==='akun');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
-    :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():vRingkasan();
+    :ui.tab==='beranda'?vBeranda():ui.tab==='jual'?vJual():ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='tim'?vKasir():ui.tab==='pengaturan'?vPengaturan():ui.tab==='akun'?vAkun():vRingkasan();
   v.classList.toggle('pos',ui.tab==='jual');updBar();
   const ji=$('#j-in');if(ji)ji.addEventListener('input',e=>{ui.kq=e.target.value;$('#jlist').innerHTML=jlist()});
   const si=$('#s-in');
@@ -1054,7 +1053,21 @@ function vPengaturan(){
   <div class="field"><label for="b-alamat">Alamat (boleh kosong)</label><input id="b-alamat" maxlength="120" value="${esc(B.alamat)}"></div>
   <div class="field"><label for="b-telp">Nomor telepon (boleh kosong)</label><input id="b-telp" inputmode="tel" maxlength="30" value="${esc(B.telp)}"></div>
   <button class="btn pri full" data-act="savebk">Simpan</button>`);
-  if(pg==='akun'&&own)return setPage('Akun saya',`<div class="note">Untuk mengganti email atau password, masukkan password yang sekarang dulu.</div>
+  if(pg==='printer')return setPage('Printer struk',`<div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
+  <button class="btn full" data-act="bttest">Tes cetak</button>`);
+  if(pg==='pasang')return setPage('Pasang aplikasi',pasangHtml());
+  return `<h2>Pengaturan</h2>
+  <div class="slist">
+    ${own?setRow('setpage','bengkel','Data bengkel',esc(B.nama)).replace('data-act="setpage"','data-act="setpage" data-v="bengkel"'):''}
+    ${setRow('setpage','printer','Printer struk','Tes cetak dan Bluetooth').replace('data-act="setpage"','data-act="setpage" data-v="printer"')}
+    ${temaRow(t)}
+    ${setRow('setpage','pasang','Pasang aplikasi',standalone()?'Sudah terpasang':'Ikon di layar utama').replace('data-act="setpage"','data-act="setpage" data-v="pasang"')}
+  </div>`;
+}
+function vAkun(){
+  const own=isOwner(),n=S.me.nama||'Pengguna';
+  const kh=t=>`<div class="kh"><button class="kback" data-act="${t}" data-v="beranda" aria-label="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Akun</button></div>`;
+  if(ui.akPage==='ubah'&&own)return `<button class="sback" data-act="akback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Akun</button><h2>Email dan password</h2><div class="note">Untuk mengganti email atau password, masukkan password yang sekarang dulu.</div>
   <div class="field"><label for="a-lama">Password sekarang</label>${pwInput('a-lama','current-password')}</div>
   <h3>Ganti email</h3>
   <div class="field"><label for="a-email">Email baru (sekarang: ${esc(S.email||'-')})</label><input id="a-email" type="email" inputmode="email" autocomplete="off"></div>
@@ -1062,20 +1075,13 @@ function vPengaturan(){
   <h3 style="margin-top:22px">Ganti password</h3>
   <div class="field"><label for="a-baru">Password baru (minimal 8 karakter)</label>${pwInput('a-baru','new-password')}</div>
   <div class="field"><label for="a-ulang">Ulangi password baru</label>${pwInput('a-ulang','new-password')}</div>
-  <button class="btn pri full" data-act="gantipass">Simpan password</button>`);
-  if(pg==='printer')return setPage('Printer struk',`<div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
-  <button class="btn full" data-act="bttest">Tes cetak</button>`);
-  if(pg==='pasang')return setPage('Pasang aplikasi',pasangHtml());
-  return `<h2>Pengaturan</h2>
-  <div class="me proff"><span class="av">${esc((S.me.nama||'?').trim().charAt(0).toUpperCase())}</span><div class="whoin"><b>${esc(S.me.nama||'Pengguna')}</b><span>${own?'Owner':'Kasir'}</span></div></div>
+  <button class="btn pri full" data-act="gantipass">Simpan password</button>`;
+  return kh('tab')+`<h2 class="rpjudul">Akun</h2>
+  <div class="me proff"><span class="av">${esc(n.trim().charAt(0).toUpperCase())}</span><div class="whoin"><b>${esc(n)}</b><span>${own?'Owner':'Kasir'}${S.email?' · '+esc(S.email):''}</span></div></div>
   <div class="slist">
-    ${own?setRow('setpage','akun','Akun saya',esc(S.email||'Email dan password')).replace('data-act="setpage"','data-act="setpage" data-v="akun"'):''}
-    ${own?setRow('setpage','bengkel','Data bengkel',esc(B.nama)).replace('data-act="setpage"','data-act="setpage" data-v="bengkel"'):''}
-    ${setRow('setpage','printer','Printer struk','Tes cetak dan Bluetooth').replace('data-act="setpage"','data-act="setpage" data-v="printer"')}
-    ${temaRow(t)}
-    ${setRow('setpage','pasang','Pasang aplikasi',standalone()?'Sudah terpasang':'Ikon di layar utama').replace('data-act="setpage"','data-act="setpage" data-v="pasang"')}
+    ${own?setRow('akpage','akun','Email dan password','Ganti email atau password').replace('data-act="akpage"','data-act="akpage" data-v="ubah"'):''}
   </div>
-  <div class="slist akun-sec" style="margin-top:18px">${setRow('logout','keluar','Keluar','','bad')}</div>`;
+  <div class="slist akun-sec" style="margin-top:${own?18:0}px">${setRow('logout','keluar','Keluar','','bad')}</div>`;
 }
 function sKasirNew(){
   openSheet(`<h2>Tambah kasir</h2>
@@ -1341,6 +1347,8 @@ const A={
     toast(bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
   },
   setpage(v){ui.setPage=v;render();$('#view').scrollTop=0},
+  akpage(v){ui.akPage=v;render();$('#view').scrollTop=0},
+  akback(){ui.akPage=null;render();$('#view').scrollTop=0},
   setback(){ui.setPage=null;render();$('#view').scrollTop=0},
   async gantiemail(){
     const lama=$('#a-lama').value,em=$('#a-email').value.trim().toLowerCase();
@@ -1362,11 +1370,11 @@ const A={
     await cekLama(lama);
     const r=await sb.auth.updateUser({password:b});
     if(r.error)throw r.error;
-    ui.setPage=null;render();toast('Password sudah diganti.');
+    ui.akPage=null;render();toast('Password sudah diganti.');
   },
   async logout(){await sb.auth.signOut();showLogin()},
   async retry(){await reload()},
-  async tab(v){if(v==='pengaturan')ui.setPage=null;ui.tab=v;closeSheet();render();if(v==='tim')await refreshKasir()},
+  async tab(v){if(v==='pengaturan')ui.setPage=null;if(v==='akun')ui.akPage=null;ui.tab=v;closeSheet();render();if(v==='tim')await refreshKasir()},
   kasirnew(){sKasirNew()},
   kasirpass(v){sKasirPass(v)},
   kasirdel(v){sKasirDel(v)},
