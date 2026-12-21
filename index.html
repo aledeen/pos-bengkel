@@ -130,11 +130,26 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
 .rolesel button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:12px 8px;font-weight:700;font-size:15px;text-align:center}
 .rolesel button small{display:block;font-weight:500;font-size:12px;color:var(--mute);margin-top:2px}
 .rolesel button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.lwrap{display:contents}
+.lhero{display:none}
 .lmsg{color:var(--bad);font-size:14px;min-height:20px;margin-bottom:10px}
 #login .field input{font-size:16px}
 
 /* Tampilan laptop: menu jadi sidebar kiri, konten melebar, panel detail masuk dari kanan */
 @media (min-width:900px){
+  #login{padding:0;align-items:stretch;justify-content:stretch;overflow:hidden}
+  .lwrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);width:100%;height:100%}
+  .lhero{display:flex;position:relative;overflow:hidden;align-items:center;padding:56px 64px;background:linear-gradient(155deg,#2b4a63 0%,#14222e 100%);color:#fff}
+  .lgear{position:absolute;right:-90px;bottom:-110px;width:520px;height:520px;fill:none;stroke:#fff;stroke-width:.5;opacity:.09}
+  .lh-in{position:relative;max-width:460px}
+  .lh-name{font-family:var(--f-display);font-weight:700;font-size:58px;line-height:1.02;letter-spacing:.01em;overflow-wrap:anywhere}
+  .lh-sub{margin-top:10px;font-size:18px;color:#ff9a66;font-weight:600}
+  .lh-list{list-style:none;padding:0;margin:40px 0 0;display:grid;gap:14px;font-size:17px;color:#d6e2ec}
+  .lh-list li{padding-left:22px;position:relative}
+  .lh-list li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:#ff7a3d}
+  .lbox{align-self:center;justify-self:center;max-width:400px;padding:32px 24px}
+  .lbrand{display:none}
+  .atabs{margin-top:0}
   #app{max-width:none;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"top top" "nav view";border:0}
   .top{grid-area:top;padding:14px 28px}
   .brand{font-size:26px}
@@ -242,7 +257,11 @@ function showLogin(msg){
   S.me=null;unsubscribe();closeSheet();
   $('#view').innerHTML='';$('#who').textContent='';
   const l=$('#login');l.classList.add('on');
-  l.innerHTML=`<div class="lbox"><div class="brand" style="color:var(--ink);font-size:34px">${esc(lsGet('bengkel-nama')||'Kasir Bengkel')}<small style="color:var(--mute)">Kasir bengkel motor</small></div>
+  const nm=esc(lsGet('bengkel-nama')||'Kasir Bengkel');
+  l.innerHTML=`<div class="lwrap"><aside class="lhero" aria-hidden="true"><svg class="lgear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    <div class="lh-in"><div class="lh-name">${nm}</div><div class="lh-sub">Kasir bengkel motor</div>
+    <ul class="lh-list"><li>Catat motor masuk dan antrean kerja</li><li>Jasa dan sparepart terhitung otomatis</li><li>Stok berkurang sendiri, struk siap dikirim</li></ul></div></aside>
+  <div class="lbox"><div class="brand lbrand" style="color:var(--ink);font-size:34px">${nm}<small style="color:var(--mute)">Kasir bengkel motor</small></div>
   <div class="atabs" role="group" aria-label="Masuk atau daftar">
     <button data-act="atab" data-v="masuk" aria-pressed="${ui.authTab==='masuk'}">Masuk</button>
     <button data-act="atab" data-v="daftar" aria-pressed="${ui.authTab==='daftar'}">Daftar</button>
@@ -262,7 +281,7 @@ function showLogin(msg){
   <div class="field"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password"></div>
   <div id="l-msg" class="lmsg">${esc(msg||'')}</div>
   <button class="btn pri full" id="l-btn" data-act="login">Masuk</button>
-  <div class="mute" style="margin-top:14px">Akun kasir dibuat oleh owner. Lupa password? Minta owner untuk menggantinya.</div>`}</div>`;
+  <div class="mute" style="margin-top:14px">Akun kasir dibuat oleh owner. Lupa password? Minta owner untuk menggantinya.</div>`}</div></div>`;
 }
 function hideLogin(){const l=$('#login');l.classList.remove('on');l.innerHTML=''}
 async function enter(user,expect){
