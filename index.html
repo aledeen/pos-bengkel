@@ -564,9 +564,9 @@ function jlist(){
 }
 const nAntri=()=>S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status)).length;
 function vJual(){
-  const f=ui.kseg==='part'?'part':'jasa',n=nAntri();
+  const f=ui.kseg==='part'?'part':'jasa';
   return `<div class="posw"><div class="posl">
-  <div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Kasir</button><button class="qchip" data-act="tab" data-v="antrean">Antrean${n?' <b>'+n+'</b>':''}</button></div>
+  <div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Kasir</button></div>
   <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="jseg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
   <div class="field" style="margin-bottom:12px"><input id="j-in" type="search" placeholder="Cari" value="${esc(ui.kq)}" aria-label="Cari"></div>
   <div class="grid pos" id="jlist">${jlist()}</div></div>
