@@ -502,6 +502,9 @@ body.home .top{display:none}
 @media (min-width:900px){.bt b{font-size:24px}}
 @media (max-width:599px){.bt b{font-size:17px;letter-spacing:0}}
 @media (max-width:599px){.bt[data-v=pengaturan] b{font-size:14px}}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px;margin:0 0 4px;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cats .chip{flex:none;white-space:nowrap;padding:8px 14px;font-weight:600}
 </style>
 
 <header class="top">
@@ -557,7 +560,7 @@ const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Luna
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
 let S={bengkel:null,kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
-let ui={sqA:'',sqS:'',tab:'beranda',setPage:null,cart:{},kq:'',kseg:'jasa',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
+let ui={sqA:'',sqS:'',tab:'beranda',setPage:null,cart:{},kq:'',kseg:'jasa',kcat:'',scat:'',co:{plat:'',nama:'',wa:''},filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
 const isOwner=()=>S.me?.role==='owner';
@@ -579,8 +582,8 @@ const ok=r=>{if(r.error)throw r.error;return r.data};
 async function loadAll(){
   const since=new Date(Date.now()-7*864e5).toISOString();
   const [j,p,m,o,pg]=await Promise.all([
-    sb.from('jasa').select('id,nama,harga').eq('aktif',true).order('nama'),
-    sb.from('parts').select('id,nama,harga,stok,min_stok').eq('aktif',true).order('nama'),
+    sb.from('jasa').select('id,nama,harga,kategori').eq('aktif',true).order('nama'),
+    sb.from('parts').select('id,nama,harga,stok,min_stok,kategori').eq('aktif',true).order('nama'),
     sb.from('mekanik').select('nama').eq('aktif',true).order('nama'),
     sb.from('orders').select('id,plat,nama,keluhan,mekanik,status,metode,created_at,wa,order_items(id,tipe,ref_id,nama,harga,qty)')
       .or(`status.in.(antri,dikerjakan,selesai),created_at.gte.${since}`).order('created_at',{ascending:false}),
@@ -682,14 +685,23 @@ const catSrc=t=>t==='jasa'?S.jasa:S.parts;
 const cartItems=()=>Object.entries(ui.cart).map(([k,q])=>{const[t,id]=k.split(':');const x=catSrc(t).find(y=>y.id===id);return x&&q>0?{k,t,id,nama:x.nama,harga:x.harga,qty:q}:null}).filter(Boolean);
 const cartCount=()=>cartItems().reduce((a,i)=>a+i.qty,0);
 const cartTotal=()=>cartItems().reduce((a,i)=>a+i.harga*i.qty,0);
+const katKey=x=>String(x||'').trim().toLowerCase();
+function katList(arr){const m=new Map();arr.forEach(x=>{const k=katKey(x.kategori);if(k&&!m.has(k))m.set(k,String(x.kategori).trim())});return [...m].sort((a,b)=>a[1].localeCompare(b[1],'id'))}
+function catsHtml(arr,cur,act){
+  const L=katList(arr);if(!L.length)return '';
+  const ck=katKey(cur);
+  return `<div class="cats" role="group" aria-label="Kategori"><button class="chip" data-act="${act}" data-v="" aria-pressed="${!ck}">Semua</button>${L.map(([k,l])=>`<button class="chip" data-act="${act}" data-v="${esc(k)}" aria-pressed="${ck===k}">${esc(l)}</button>`).join('')}</div>`;
+}
+function katOpts(){const L=katList([...S.jasa,...S.parts]);return `<datalist id="kat-list">${L.map(([k,l])=>`<option value="${esc(l)}">`).join('')}</datalist>`}
 function jtile(t,x){
   const k=t+':'+x.id,q=ui.cart[k]||0,habis=t==='part'&&x.stok<=0;
   return `<div class="jt${t==='part'?' part':''}${q?' on':''}${habis?' habis':''}" data-k="${k}"><button class="jmain" data-act="tap" data-v="${k}"${habis?' disabled':''}><span class="jn">${esc(x.nama)}</span><span class="jp"><b>${rp(x.harga)}</b>${t==='part'?`<small>${habis?'Habis':'Stok '+x.stok}</small>`:''}</span></button>${q?`<div class="qty"><button class="mn" data-act="dec" data-v="${k}" aria-label="Kurangi ${esc(x.nama)}">−</button><span class="bdg">${q}</span></div>`:''}</div>`;
 }
 function jlist(){
   const q=ui.kq.trim().toLowerCase(),f=ui.kseg==='part'?'part':'jasa';
-  const J=f==='jasa'?S.jasa.filter(x=>x.nama.toLowerCase().includes(q)):[];
-  const P=f==='part'?S.parts.filter(x=>x.nama.toLowerCase().includes(q)):[];
+  const ck=katKey(ui.kcat),kf=x=>!ck||katKey(x.kategori)===ck;
+  const J=f==='jasa'?S.jasa.filter(x=>kf(x)&&x.nama.toLowerCase().includes(q)):[];
+  const P=f==='part'?S.parts.filter(x=>kf(x)&&x.nama.toLowerCase().includes(q)):[];
   if(!J.length&&!P.length)return `<div class="lock" style="grid-column:1/-1">${(S.jasa.length||S.parts.length)?'Tidak ada yang cocok.':'Belum ada jasa atau sparepart. Owner bisa menambahkannya di menu Stok.'}</div>`;
   return J.map(x=>jtile('jasa',x)).join('')+P.map(x=>jtile('part',x)).join('');
 }
@@ -700,6 +712,7 @@ function vJual(){
   <div class="kh"><button class="kback" data-act="tab" data-v="beranda" aria-label="Kembali ke Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Kasir</button></div>
   <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="jseg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
   <div class="field" style="margin-bottom:12px"><input id="j-in" type="search" placeholder="Cari" value="${esc(ui.kq)}" aria-label="Cari"></div>
+  ${catsHtml(f==='jasa'?S.jasa:S.parts,ui.kcat,'kcat')}
   <div class="grid pos" id="jlist">${jlist()}</div></div>
   <aside class="cpanel" id="cartpanel">${panelHtml()}</aside></div>`;
 }
@@ -762,9 +775,9 @@ function vAntrean(){
   <button class="fab" data-act="new">+ Motor masuk</button>`;
 }
 function stokList(){
-  const q=ui.sqS.trim().toLowerCase();
+  const q=ui.sqS.trim().toLowerCase(),ck=katKey(ui.scat),kf=x=>!ck||katKey(x.kategori)===ck;
   if(ui.seg!=='jasa'){
-    const r=S.parts.filter(p=>p.nama.toLowerCase().includes(q));
+    const r=S.parts.filter(p=>kf(p)&&p.nama.toLowerCase().includes(q));
     if(!r.length)return `<div class="lock" style="grid-column:1/-1">${S.parts.length?'Tidak ada sparepart yang cocok.':'Belum ada sparepart.'}</div>`;
     return r.map(p=>`<button class="card tile-b part" data-act="part" data-v="${p.id}">
       <span class="kel"><strong>${esc(p.nama)}</strong></span>
@@ -773,7 +786,7 @@ function stokList(){
       ${isOwner()?`<span class="mute" style="font-size:13px">Modal ${rp(S.modal[p.id]||0)}</span>`:''}
     </button>`).join('');
   }
-  const r=S.jasa.filter(j=>j.nama.toLowerCase().includes(q));
+  const r=S.jasa.filter(j=>kf(j)&&j.nama.toLowerCase().includes(q));
   if(!r.length)return `<div class="lock" style="grid-column:1/-1">Tidak ada jasa yang cocok.</div>`;
   return r.map(j=>`<button class="card tile-b" data-act="jasaedit" data-v="${j.id}">
     <span class="kel"><strong>${esc(j.nama)}</strong></span><span class="big">${rp(j.harga)}</span></button>`).join('');
@@ -850,7 +863,7 @@ function numId(v){
   else t=t.replace(',','.');
   const n=parseFloat(t);return isFinite(n)?Math.round(n):null;
 }
-const IM_KOLOM={jenis:['jenis','tipe','kategori','type'],nama:['nama','namabarang','namaitem','barang','item','produk','namajasa'],harga:['hargajual','jual','price','harga'],satuan:['hargasatuan','hargabarang'],stok:['stok','qty','jumlah','stock'],modal:['modal','hargamodal','hpp','hargabeli','beli'],min:['stokminimal','minstok','minimal','batas','batasstok','stokmin']};
+const IM_KOLOM={jenis:['jenis','tipe','type'],kategori:['kategori','category','golongan','grup'],nama:['nama','namabarang','namaitem','barang','item','produk','namajasa'],harga:['hargajual','jual','price','harga'],satuan:['hargasatuan','hargabarang'],stok:['stok','qty','jumlah','stock'],modal:['modal','hargamodal','hpp','hargabeli','beli'],min:['stokminimal','minstok','minimal','batas','batasstok','stokmin']};
 function bacaImpor(rows){
   rows=rows.filter(r=>r.some(c=>String(c??'').trim()!==''));
   if(rows.length<2)throw new Error('File kosong atau hanya berisi judul kolom.');
@@ -878,10 +891,10 @@ function bacaImpor(rows){
     const stok=numId(get(r,'stok')),min=numId(get(r,'min'));
     let modal=numId(get(r,'modal'));let hargaJ=harga;
     if(dariBeli){modal=harga;hargaJ=Math.round(harga*1.2/500)*500}
-    const j=norm(get(r,'jenis'));
+    const j=norm(get(r,'jenis')),kat=String(get(r,'kategori')).trim()||null;
     const tipe=/^(jasa|service|servis|layanan)/.test(j)?'jasa':/^(part|spare|barang|oli|produk)/.test(j)?'part':(stok!=null||modal!=null?'part':'jasa');
     if((stok!=null&&stok<0)||(modal!=null&&modal<0)){errors.push(`Baris ${baris}: stok atau modal "${nama}" tidak boleh minus`);return}
-    const key=tipe+':'+nama.toLowerCase(),it={tipe,nama,harga:hargaJ,stok,modal,min,baris};
+    const key=tipe+':'+nama.toLowerCase(),it={tipe,nama,harga:hargaJ,stok,modal,min,baris,kategori:kat};
     const ex=(tipe==='jasa'?S.jasa:S.parts).find(x=>x.nama.trim().toLowerCase()===nama.toLowerCase());
     it.id=ex?.id||null;
     if(seen.has(key)){const o=items[seen.get(key)];if(dariBeli&&stok!=null)it.stok=(o.stok||0)+stok;items[seen.get(key)]=it;if(!dariBeli)errors.push(`Baris ${baris}: "${nama}" muncul dua kali, yang terakhir dipakai`)}else{seen.set(key,items.length);items.push(it)}
@@ -891,7 +904,7 @@ function bacaImpor(rows){
   return {items,errors};
 }
 function templateCSV(){
-  const L=['Jenis;Nama;Harga jual;Stok;Modal;Stok minimal','Jasa;Ganti oli;15000;;;','Jasa;Servis CVT;85000;;;','Sparepart;Oli X 1 liter;55000;20;40000;3','Sparepart;Kampas rem depan;30000;10;20000;3'];
+  const L=['Kategori;Jenis;Nama;Harga jual;Stok;Modal;Stok minimal','Servis;Jasa;Ganti oli;15000;;;','Servis;Jasa;Servis CVT;85000;;;','Oli;Sparepart;Oli X 1 liter;55000;20;40000;3','Rem;Sparepart;Kampas rem depan;30000;10;20000;3'];
   return '\uFEFF'+L.join('\r\n')+'\r\n';
 }
 function unduhTemplate(){
@@ -901,7 +914,7 @@ function sImpor(){
   ui.sheet={k:'impor'};const im=ui.imp;
   if(!im){openSheet(`<h2>Impor dari Excel</h2>
   <div class="note">Isi daftar jasa dan sparepart di Excel, simpan sebagai <b>.xlsx</b> atau <b>.csv</b>, lalu pilih filenya di sini. Baris pertama berisi judul kolom.</div>
-  <ul class="cara2"><li><b>Nama</b> dan <b>Harga jual</b> wajib diisi.</li><li><b>Jenis</b>: tulis Jasa atau Sparepart. Kalau dikosongkan, baris yang punya stok atau modal dianggap sparepart.</li><li><b>Stok</b>, <b>Modal</b>, <b>Stok minimal</b> hanya untuk sparepart dan boleh kosong.</li><li>Nama yang sudah ada akan <b>diperbarui</b>. Kolom yang dikosongkan tidak mengubah data lama.</li></ul>
+  <ul class="cara2"><li><b>Nama</b> dan <b>Harga jual</b> wajib diisi.</li><li><b>Jenis</b>: tulis Jasa atau Sparepart. Kalau dikosongkan, baris yang punya stok atau modal dianggap sparepart.</li><li><b>Kategori</b> (mis. Ban, Oli) dipakai untuk filter di Kasir dan Stok. Boleh kosong.</li><li><b>Stok</b>, <b>Modal</b>, <b>Stok minimal</b> hanya untuk sparepart dan boleh kosong.</li><li>Nama yang sudah ada akan <b>diperbarui</b>. Kolom yang dikosongkan tidak mengubah data lama.</li></ul>
   <button class="btn full" data-act="templateimp">Unduh template (bisa dibuka di Excel)</button>
   <label class="btn pri full filebtn" for="im-file">Pilih file Excel atau CSV</label>
   <input id="im-file" type="file" accept=".xlsx,.csv,.txt,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>`);
@@ -921,7 +934,7 @@ function sImpor(){
   openSheet(`<div class="fullin"><button class="sback" data-act="imporulang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Pilih file lain</button><h2>Periksa sebelum impor</h2>
   <div class="mute" style="margin-bottom:10px">${esc(im.file)}</div>
   <div class="chips" style="margin-bottom:12px"><span class="pill s-lunas">${baru} baru</span><span class="pill s-selesai">${ubah} diperbarui</span>${im.errors.length?`<span class="pill s-bon">${im.errors.length} catatan</span>`:''}</div>
-  <div class="imlist">${im.items.map(i=>`<div class="imrow"><span class="imn">${esc(i.nama)}<small>${i.tipe==='jasa'?'Jasa':'Sparepart'}${i.stok!=null?' · stok '+i.stok:''}${i.modal!=null?' · modal '+rp(i.modal):''}</small></span><span class="imh">${rp(i.harga)}<small class="${i.id?'up':'nw'}">${i.id?'diperbarui':'baru'}</small></span></div>`).join('')}</div>
+  <div class="imlist">${im.items.map(i=>`<div class="imrow"><span class="imn">${esc(i.nama)}<small>${i.tipe==='jasa'?'Jasa':'Sparepart'}${i.kategori?' · '+esc(i.kategori):''}${i.stok!=null?' · stok '+i.stok:''}${i.modal!=null?' · modal '+rp(i.modal):''}</small></span><span class="imh">${rp(i.harga)}<small class="${i.id?'up':'nw'}">${i.id?'diperbarui':'baru'}</small></span></div>`).join('')}</div>
   ${im.errors.length?`<h3>Catatan</h3><ul class="cara2">${im.errors.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join('')}${im.errors.length>8?`<li>dan ${im.errors.length-8} catatan lainnya</li>`:''}</ul>`:''}
   </div><div class="fullbar"><div class="fullin"><button class="btn pri full" data-act="imporgo">Impor ${im.items.length} item</button></div></div>`,false,true);
 }
@@ -930,15 +943,15 @@ async function jalankanImpor(){
   const chunk=async(arr,fn,n=8)=>{for(let i=0;i<arr.length;i+=n)await Promise.all(arr.slice(i,i+n).map(fn))};
   const J=im.items.filter(i=>i.tipe==='jasa'),P=im.items.filter(i=>i.tipe==='part');
   const jb=J.filter(i=>!i.id),ju=J.filter(i=>i.id),pb=P.filter(i=>!i.id),pu=P.filter(i=>i.id);
-  if(jb.length)ok(await sb.from('jasa').insert(jb.map(i=>({nama:i.nama,harga:i.harga}))));
-  await chunk(ju,async i=>ok(await sb.from('jasa').update({nama:i.nama,harga:i.harga}).eq('id',i.id)));
+  if(jb.length)ok(await sb.from('jasa').insert(jb.map(i=>({nama:i.nama,harga:i.harga,kategori:i.kategori}))));
+  await chunk(ju,async i=>ok(await sb.from('jasa').update(i.kategori?{nama:i.nama,harga:i.harga,kategori:i.kategori}:{nama:i.nama,harga:i.harga}).eq('id',i.id)));
   if(pb.length){
-    const r=ok(await sb.from('parts').insert(pb.map(i=>({nama:i.nama,harga:i.harga,stok:i.stok??0,min_stok:i.min??3}))).select('id,nama'));
+    const r=ok(await sb.from('parts').insert(pb.map(i=>({nama:i.nama,harga:i.harga,stok:i.stok??0,min_stok:i.min??3,kategori:i.kategori}))).select('id,nama'));
     const m=pb.map((i,k)=>({part_id:r[k].id,modal:i.modal??0}));
     ok(await sb.from('part_modal').upsert(m));
   }
   await chunk(pu,async i=>{
-    const d={nama:i.nama,harga:i.harga};if(i.stok!=null)d.stok=i.stok;if(i.min!=null)d.min_stok=i.min;
+    const d={nama:i.nama,harga:i.harga};if(i.kategori)d.kategori=i.kategori;if(i.stok!=null)d.stok=i.stok;if(i.min!=null)d.min_stok=i.min;
     ok(await sb.from('parts').update(d).eq('id',i.id));
     if(i.modal!=null)ok(await sb.from('part_modal').upsert({part_id:i.id,modal:i.modal}));
   });
@@ -951,6 +964,7 @@ function vStok(){
   ${isOwner()?`<div class="addrow lap"><button class="addbtn" data-act="tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah</button></div>`:''}
   <div class="seg2" role="group" aria-label="Jenis">${[['jasa','Jasa',S.jasa.length],['part','Sparepart',S.parts.length]].map(([k,l,c])=>`<button data-act="seg" data-v="${k}" aria-pressed="${f===k}">${l} (${c})</button>`).join('')}</div>
   <div class="field" style="margin-bottom:12px"><input id="s-in" type="search" placeholder="Cari" value="${esc(ui.sqS)}" aria-label="Cari"></div>
+  ${catsHtml(f==='jasa'?S.jasa:S.parts,ui.scat,'scat')}
   <div class="grid stk2" id="list">${stokList()}</div>
   ${isOwner()?'':`<div class="note">Hanya owner yang bisa mengubah harga dan stok.</div>`}`;
 }
@@ -1278,6 +1292,7 @@ function sPart(id){
   const ro=!isOwner();
   openSheet(`<h2>${p?esc(p.nama):'Sparepart baru'}</h2>
   <div class="field"><label for="p-nama">Nama</label><input id="p-nama" value="${esc(p?.nama)}" ${ro?'disabled':''}></div>
+  <div class="field"><label for="p-kat">Kategori (opsional)</label><input id="p-kat" list="kat-list" autocomplete="off" placeholder="mis. Ban, Oli" value="${esc(p?.kategori)}" ${ro?'disabled':''}>${katOpts()}</div>
   <div class="field"><label for="p-harga">Harga jual</label><input id="p-harga" inputmode="numeric" value="${p?.harga??''}" ${ro?'disabled':''}></div>
   ${ro?'':`<div class="field"><label for="p-modal">Harga modal</label><input id="p-modal" inputmode="numeric" value="${p?(S.modal[p.id]??0):''}"></div>`}
   <div class="field"><label for="p-stok">Stok (pcs)</label><input id="p-stok" inputmode="numeric" value="${p?.stok??0}" ${ro?'disabled':''}></div>
@@ -1288,6 +1303,7 @@ function sJasa(id){
   const j=id?S.jasa.find(x=>x.id===id):null;
   openSheet(`<h2>${j?esc(j.nama):'Jasa baru'}</h2>
   <div class="field"><label for="j-nama">Nama jasa</label><input id="j-nama" value="${esc(j?.nama)}" ${isOwner()?'':'disabled'}></div>
+  <div class="field"><label for="j-kat">Kategori (opsional)</label><input id="j-kat" list="kat-list" autocomplete="off" placeholder="mis. Servis, Ban" value="${esc(j?.kategori)}" ${isOwner()?'':'disabled'}>${katOpts()}</div>
   <div class="field"><label for="j-harga">Harga</label><input id="j-harga" inputmode="numeric" value="${j?.harga??''}" ${isOwner()?'':'disabled'}></div>
   ${isOwner()?`<button class="btn pri full" data-act="savejasa" data-v="${id||''}">Simpan</button>`:'<div class="note">Hanya owner yang bisa mengubah.</div>'}`);
 }
@@ -1329,7 +1345,9 @@ const A={
     ui.cart[k]=q;updTile(k);
   },
   dec(k){const q=(ui.cart[k]||0)-1;if(q>0)ui.cart[k]=q;else delete ui.cart[k];updTile(k)},
-  jseg(v){ui.kseg=v;render()},
+  jseg(v){ui.kseg=v;ui.kcat='';render()},
+  kcat(v){ui.kcat=v;render()},
+  scat(v){ui.scat=v;render()},
   checkout(){if(cartCount())sCheckout()},
   cinc(k){readCo();A.tap(k);sCheckout(true)},
   cdec(k){readCo();A.dec(k);if(cartCount())sCheckout(true);else closeSheet()},
@@ -1393,7 +1411,7 @@ const A={
   },
   async dodel(v){await kasirCall({action:'delete',id:v});closeSheet();await refreshKasir();toast('Akun kasir dihapus.')},
   filter(v){ui.filter=v;render()},
-  seg(v){ui.seg=v;ui.sqS='';render()},
+  seg(v){ui.seg=v;ui.sqS='';ui.scat='';render()},
   tambah(){
     if(!isOwner())return;const j=ui.seg==='jasa';
     ui.sheet={k:'tambah'};
@@ -1486,7 +1504,7 @@ const A={
   async savepart(v){
     const nama=$('#p-nama').value.trim(),harga=num('#p-harga');
     if(!nama||!harga){toast('Isi nama dan harga.');return}
-    const d={nama,harga,stok:num('#p-stok'),min_stok:num('#p-min')};
+    const d={nama,harga,stok:num('#p-stok'),min_stok:num('#p-min'),kategori:$('#p-kat').value.trim()||null};
     let id=v;
     if(v)ok(await sb.from('parts').update(d).eq('id',v));
     else id=ok(await sb.from('parts').insert(d).select('id').single()).id;
@@ -1501,11 +1519,12 @@ const A={
   async savejasa(v){
     const nama=$('#j-nama').value.trim(),harga=num('#j-harga');
     if(!nama||!harga){toast('Isi nama dan harga.');return}
-    if(v)ok(await sb.from('jasa').update({nama,harga}).eq('id',v));else ok(await sb.from('jasa').insert({nama,harga}));
+    const kategori=$('#j-kat').value.trim()||null;
+    if(v)ok(await sb.from('jasa').update({nama,harga,kategori}).eq('id',v));else ok(await sb.from('jasa').insert({nama,harga,kategori}));
     closeSheet();await reload();toast('Tersimpan.');
   }
 };
-const QUICK=new Set(['quang','tap','dec','cinc','cdec','jseg']);
+const QUICK=new Set(['kcat','scat','quang','tap','dec','cinc','cdec','jseg']);
 let busy=false;
 async function run(fn){
   if(busy)return;busy=true;
