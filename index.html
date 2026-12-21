@@ -532,6 +532,12 @@ body.home .top{display:none}
 .fotobox.has img{width:100%;max-height:120px;object-fit:contain;border-radius:8px;background:var(--idle-bg)}
 .fotoact{display:flex;gap:8px;justify-content:center;margin-top:8px}.fotoact .chip{cursor:pointer}
 .buktiw{margin-bottom:12px;cursor:zoom-in;font-size:13px;color:var(--mute)}.buktiw img{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:var(--idle-bg)}
+.sw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+[aria-pressed=true]>.sw{background:var(--accent)}[aria-pressed=true]>.sw::after{transform:translateX(18px)}
+.cetakrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.cetakrow span{display:flex;flex-direction:column;gap:1px}.cetakrow b{font-size:15px}.cetakrow small{font-size:12px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 </style>
 
 <header class="top">
@@ -544,7 +550,7 @@ body.home .top{display:none}
   <button id="nav-home" data-act="tab" data-v="beranda"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10M10 20v-5h4v5"/></svg>Beranda</button>
   <button id="nav-jual" data-act="tab" data-v="jual"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Kasir</button>
   <button id="nav-antrean" data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
-  <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
+  <button id="nav-stok" data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
   <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Laporan</button>
   <button id="nav-tim" data-act="tab" data-v="tim"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .6 3 2.6 3 5.5"/></svg>Tim</button>
   <button id="nav-set" data-act="tab" data-v="pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Pengaturan</button>
@@ -680,8 +686,8 @@ function render(){
   $('#av').textContent=nmU.trim().charAt(0).toUpperCase()||'?';
   $('#who').innerHTML='<b>'+esc(nmU)+'</b><span>'+(isOwner()?'Owner':'Kasir')+'</span>';
   $('#tema-btn').textContent='Tema: '+TEMA_L[getTema()];
-  $('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
-  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'))ui.tab='beranda';
+  $('#nav-stok').hidden=!isOwner();$('#nav-ring').hidden=!isOwner();$('#nav-tim').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
+  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='tim'||ui.tab==='stok'))ui.tab='beranda';
   document.body.classList.toggle('home',ui.tab==='beranda');document.body.classList.toggle('inkasir',ui.tab==='jual'||ui.tab==='stok'||ui.tab==='ringkasan'||ui.tab==='tim'||ui.tab==='antrean'||ui.tab==='akun');
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
@@ -769,6 +775,13 @@ function readCo(){ui.co={plat:$('#c-plat')?.value??ui.co.plat,nama:$('#c-nama')?
 function rb(n){return 'Rp'+Math.abs(n).toLocaleString('id-ID')}
 const fmtN=v=>{const d=String(v??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d?Number(d).toLocaleString('id-ID'):''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('[data-money]'))return;const f=fmtN(el.value);if(el.value!==f){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(_){}}});
+const cetakDef=()=>lsGet('cetakauto')==='1';
+function cetakSw(){return `<button class="cetakrow" data-act="cetaktgl" aria-pressed="${!!ui.cetak}"><span><b>Cetak struk</b><small>${ui.cetak?'Struk dicetak setelah bayar':'Tanpa cetak untuk transaksi ini'}</small></span><i class="sw"></i></button>`}
+async function cetakAuto(oid){
+  if(!ui.cetak)return '';const o=getO(oid);if(!o)return '';
+  try{await btSend(escpos(o));return ' Struk dikirim ke printer.'}
+  catch(e){return ' '+((e&&e.message)||'Struk gagal dicetak.')+' Cetak dari tombol di struk.'}
+}
 const CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function fotoHtml(){
   if(ui.foto)return `<div class="fotobox has"><img src="${ui.foto.url}" alt="Foto bukti pembayaran"><div class="fotoact"><label class="chip">Ganti foto<input type="file" accept="image/*" capture="environment" data-foto hidden></label><button class="chip" data-act="fotodel">Hapus</button></div></div>`;
@@ -805,6 +818,7 @@ function updKembali(){const k=$('#kemb');if(!k)return;const t=ui.payT||0,u=parse
   k.className='kbox'+(u?(u>=t?' ok':' kurang'):'');
   k.innerHTML=u?(u>=t?`<span>Kembalian</span><b>${rp(u-t)}</b>`:`<span>Kurang</span><b>${rp(t-u)}</b>`):`<span>Kembalian</span><b>—</b>`}
 function sCheckout(keep){
+  if(!keep)ui.cetak=cetakDef();
   if(!keep&&ui.foto){URL.revokeObjectURL(ui.foto.url);ui.foto=null}
   const its=cartItems(),t=cartTotal();ui.sheet={k:'checkout'};
   ui.payT=t;
@@ -819,6 +833,7 @@ function sCheckout(keep){
   <div class="field"><label for="c-nama">${ui.metode==='Bon'?'Nama (wajib untuk bon)':'Nama pelanggan'}</label><input id="c-nama" value="${esc(ui.co.nama)}"></div>
   <div class="field wide"><label for="c-wa">Nomor WhatsApp</label><input id="c-wa" type="tel" inputmode="tel" placeholder="0812xxxxxxxx" value="${esc(ui.co.wa)}"></div>
   </div>
+  ${cetakSw()}
   <button class="btn pri full" data-act="cbayar">${ui.metode==='Bon'?'Catat sebagai bon':'Bayar'} ${rp(t)}</button></div>`,keep,false,true);
   const u=$('#c-uang');if(u){u.addEventListener('input',e=>{ui.uang=e.target.value.replace(/\D/g,'');updKembali()});updKembali()}
 }
@@ -1047,7 +1062,7 @@ function vBeranda(){
   <div class="bgrid">
     ${T('jual','jual','Kasir','Ketuk untuk jual')}
     ${T('antrean','antrean','Antrean',n?n+' motor aktif':'Belum ada')}
-    ${T('stok','stok','Stok',low?low+' stok menipis':'Stok aman',low>0)}
+    ${own?T('stok','stok','Stok',low?low+' stok menipis':'Stok aman',low>0):''}
     ${own?T('ringkasan','ringkasan','Laporan',r?rp(r.hari.omzet)+' hari ini':'Lihat omzet'):''}
     ${own?T('tim','tim','Tim','Akun kasir'):''}
     ${T('pengaturan','pengaturan','Pengaturan',own?'Bengkel, printer':'Printer')}
@@ -1128,6 +1143,8 @@ function vPengaturan(){
   <div class="field"><label for="b-telp">Nomor telepon (boleh kosong)</label><input id="b-telp" inputmode="tel" maxlength="30" value="${esc(B.telp)}"></div>
   <button class="btn pri full" data-act="savebk">Simpan</button>`);
   if(pg==='printer')return setPage('Printer struk',`<div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
+  <button class="srow" data-act="cetakauto" aria-pressed="${cetakDef()}"><span class="stx"><b>Cetak struk otomatis</b><small>${cetakDef()?'Aktif. Struk langsung dicetak':'Mati. Cetak manual dari struk'}</small></span><i class="sw"></i></button>
+  <div class="mute" style="margin:8px 2px 14px;font-size:13px">Saat bayar, kasir tetap bisa mematikan atau menyalakan cetak untuk transaksi itu saja. Transaksi berikutnya kembali ke pengaturan ini.</div>
   <button class="btn full" data-act="bttest">Tes cetak</button>`);
   if(pg==='pasang')return setPage('Pasang aplikasi',pasangHtml());
   return `<h2>Pengaturan</h2>
@@ -1238,6 +1255,7 @@ function payHtml(o){
   ${ui.metode==='Tunai'?tunaiHtml(t,'f-uang'):''}
   ${ui.metode==='Bon'?`<div class="field"><label for="f-bon">Nama pelanggan (wajib untuk bon)</label><input id="f-bon" value="${esc(o.nama)}"></div>`:''}
   ${ui.metode==='Transfer'||ui.metode==='QRIS'?`<div class="note">Dicatat manual. Pastikan uang sudah masuk sebelum menekan bayar.</div>`+fotoHtml():''}
+  ${cetakSw()}
   <button class="btn pri full" data-act="pay" data-v="${o.id}">${ui.metode==='Bon'?'Catat sebagai bon':'Bayar'} ${rp(t)}</button>`;
 }
 function strukText(o){
@@ -1447,8 +1465,11 @@ const A={
     const fotoOk=await simpanBukti(oid);
     ui.cart={};ui.co={plat:'',nama:'',wa:''};ui.uang='';
     await reload();closeSheet();if(getO(oid))sOrder(oid);
-    toast(!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
+    const pm=await cetakAuto(oid);
+    toast((!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.')+pm);
   },
+  cetaktgl(){ui.cetak=!ui.cetak;const b=document.querySelector('.cetakrow');if(b){b.setAttribute('aria-pressed',String(!!ui.cetak));b.querySelector('small').textContent=ui.cetak?'Struk dicetak setelah bayar':'Tanpa cetak untuk transaksi ini'}},
+  cetakauto(){lsSet('cetakauto',cetakDef()?'0':'1');render()},
   fotodel(){if(ui.foto)URL.revokeObjectURL(ui.foto.url);ui.foto=null;rerenderFoto()},
   setpage(v){ui.setPage=v;render();$('#view').scrollTop=0},
   akpage(v){ui.akPage=v;render();$('#view').scrollTop=0},
@@ -1508,7 +1529,7 @@ const A={
   },
   close(){closeSheet()},
   new(){sNew()},
-  open(v){ui.q='';ui.newItem=false;ui.uang='';if(ui.foto){URL.revokeObjectURL(ui.foto.url);ui.foto=null}sOrder(v)},
+  open(v){ui.q='';ui.newItem=false;ui.uang='';ui.cetak=cetakDef();if(ui.foto){URL.revokeObjectURL(ui.foto.url);ui.foto=null}sOrder(v)},
   async create(){
     const plat=$('#f-plat').value.trim().toUpperCase(),keluhan=$('#f-kel').value.trim(),nama=$('#f-nama').value.trim(),mekanik=$('#f-mek').value.trim();
     if(!plat&&!keluhan){toast('Isi plat nomor atau keluhan dulu.');return}
@@ -1558,7 +1579,8 @@ const A={
     if(ui.metode==='Tunai'){const u=parseInt(ui.uang)||0;if(u&&u<t){toast('Uang diterima kurang '+rp(t-u)+'.');return}}
     ok(await sb.rpc('bayar_order',{p_order:v,p_metode:ui.metode,p_nama:nama}));
     const fotoOk=await simpanBukti(v);
-    ui.uang='';await reload();toast(!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':ui.metode==='Bon'?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.');
+    ui.uang='';await reload();const pm=await cetakAuto(v);
+    toast((!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':ui.metode==='Bon'?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.')+pm);
   },
   async lunasi(v){ok(await sb.rpc('lunasi_bon',{p_order:v}));await reload();toast('Bon dilunasi.')},
   async void(v){ok(await sb.rpc('void_order',{p_order:v}));await reload();toast('Transaksi dibatalkan, stok dikembalikan.')},
@@ -1620,7 +1642,7 @@ const A={
     closeSheet();await reload();toast('Tersimpan.');
   }
 };
-const QUICK=new Set(['katmenu','kcat','scat','quang','tap','dec','cinc','cdec','jseg']);
+const QUICK=new Set(['katmenu','kcat','scat','quang','cetaktgl','tap','dec','cinc','cdec','jseg']);
 let busy=false;
 async function run(fn){
   if(busy)return;busy=true;
