@@ -112,11 +112,13 @@ button.card:active{transform:scale(.99)}
 .jt.on .jp b{color:var(--accent)}
 .grid.pos{gap:12px}
 .cartbar .btn:disabled{opacity:.45}
-.jt.on .jp{padding-right:40px}
+.jt.on .jmain{padding-bottom:54px}
 .jt.on .jmain{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .jt.habis .jmain{opacity:.45}
-.bdg{position:absolute;top:-7px;right:-5px;min-width:26px;height:26px;border-radius:13px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:0 7px;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.mn{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:21px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+
+.qty{position:absolute;left:10px;right:10px;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.mn{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.bdg{min-width:36px;height:36px;border-radius:18px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;padding:0 10px}
 #view.pos{padding-bottom:150px}
 .cartbar{position:absolute;left:10px;right:10px;bottom:70px;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px rgba(0,0,0,.22);padding:10px 12px 10px 16px;align-items:center;justify-content:space-between;gap:12px}
 .cb-n{font-size:13px;color:var(--mute)}
@@ -409,7 +411,7 @@ const cartCount=()=>cartItems().reduce((a,i)=>a+i.qty,0);
 const cartTotal=()=>cartItems().reduce((a,i)=>a+i.harga*i.qty,0);
 function jtile(t,x){
   const k=t+':'+x.id,q=ui.cart[k]||0,habis=t==='part'&&x.stok<=0;
-  return `<div class="jt${q?' on':''}${habis?' habis':''}" data-k="${k}"><button class="jmain" data-act="tap" data-v="${k}"${habis?' disabled':''}><span class="jn">${esc(x.nama)}</span><span class="jp"><b>${rp(x.harga)}</b>${t==='part'?`<small>${habis?'Habis':'Stok '+x.stok}</small>`:''}</span></button>${q?`<span class="bdg">${q}</span><button class="mn" data-act="dec" data-v="${k}" aria-label="Kurangi ${esc(x.nama)}">−</button>`:''}</div>`;
+  return `<div class="jt${q?' on':''}${habis?' habis':''}" data-k="${k}"><button class="jmain" data-act="tap" data-v="${k}"${habis?' disabled':''}><span class="jn">${esc(x.nama)}</span><span class="jp"><b>${rp(x.harga)}</b>${t==='part'?`<small>${habis?'Habis':'Stok '+x.stok}</small>`:''}</span></button>${q?`<div class="qty"><button class="mn" data-act="dec" data-v="${k}" aria-label="Kurangi ${esc(x.nama)}">−</button><span class="bdg">${q}</span></div>`:''}</div>`;
 }
 function jlist(){
   const q=ui.kq.trim().toLowerCase(),f=ui.kseg;
