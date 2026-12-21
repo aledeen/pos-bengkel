@@ -489,7 +489,7 @@ body.home .top{display:none}
 .tunai .kbox{flex-direction:column;align-items:flex-start;padding:7px 14px;gap:0;height:100%;justify-content:center}
 .tunai .kbox span{font-size:13px}
 .tunai .kbox b{font-size:24px;line-height:1.15}
-.tunai .qa{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;margin:0 0 6px}
+.tunai .qa{grid-column:1/-1;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .tunai .qa .chip{white-space:nowrap;flex:none;padding:7px 12px}
 .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:4px 0 10px}
 .cgrid .field{margin:0}
@@ -532,12 +532,12 @@ body.home .top{display:none}
 .fotobox.has img{width:100%;max-height:120px;object-fit:contain;border-radius:8px;background:var(--idle-bg)}
 .fotoact{display:flex;gap:8px;justify-content:center;margin-top:8px}.fotoact .chip{cursor:pointer}
 .buktiw{margin-bottom:12px;cursor:zoom-in;font-size:13px;color:var(--mute)}.buktiw img{width:100%;max-height:220px;object-fit:contain;border-radius:10px;background:var(--idle-bg)}
-.sw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
-[aria-pressed=true]>.sw{background:var(--accent)}[aria-pressed=true]>.sw::after{transform:translateX(18px)}
+.tgl{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
+[aria-pressed=true]>.tgl{background:var(--accent)}[aria-pressed=true]>.tgl::after{transform:translateX(18px)}
 .cetakrow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:12px}
 .cetakrow span{display:flex;flex-direction:column;gap:1px}.cetakrow b{font-size:15px}.cetakrow small{font-size:12px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.tgl,.tgl::after{transition:none}}
 .rcpt{position:relative;background:#fff;color:#1b1b1b;border-radius:6px 6px 0 0;padding:20px 18px 26px;margin:6px 0 22px;box-shadow:0 2px 10px rgba(0,0,0,.14);font-variant-numeric:tabular-nums}
 .rcpt::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:9px;background:linear-gradient(135deg,#fff 50%,transparent 50%) 0 0/14px 9px,linear-gradient(225deg,#fff 50%,transparent 50%) 0 0/14px 9px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.1))}
 .rc-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
@@ -795,7 +795,7 @@ function rb(n){return 'Rp'+Math.abs(n).toLocaleString('id-ID')}
 const fmtN=v=>{const d=String(v??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'');return d?Number(d).toLocaleString('id-ID'):''};
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('[data-money]'))return;const f=fmtN(el.value);if(el.value!==f){el.value=f;try{el.setSelectionRange(f.length,f.length)}catch(_){}}});
 const cetakDef=()=>lsGet('cetakauto')==='1';
-function cetakSw(){return `<button class="cetakrow" data-act="cetaktgl" aria-pressed="${!!ui.cetak}"><span><b>Cetak struk</b><small>${ui.cetak?'Struk dicetak setelah bayar':'Tanpa cetak untuk transaksi ini'}</small></span><i class="sw"></i></button>`}
+function cetakSw(){return `<button class="cetakrow" data-act="cetaktgl" aria-pressed="${!!ui.cetak}"><span><b>Cetak struk</b><small>${ui.cetak?'Struk dicetak setelah bayar':'Tanpa cetak untuk transaksi ini'}</small></span><i class="tgl"></i></button>`}
 async function cetakAuto(oid){
   if(!ui.cetak)return '';const o=getO(oid);if(!o)return '';
   try{await btSend(escpos(o));return ' Struk dikirim ke printer.'}
@@ -1162,7 +1162,7 @@ function vPengaturan(){
   <div class="field"><label for="b-telp">Nomor telepon (boleh kosong)</label><input id="b-telp" inputmode="tel" maxlength="30" value="${esc(B.telp)}"></div>
   <button class="btn pri full" data-act="savebk">Simpan</button>`);
   if(pg==='printer')return setPage('Printer struk',`<div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
-  <button class="srow" data-act="cetakauto" aria-pressed="${cetakDef()}"><span class="stx"><b>Cetak struk otomatis</b><small>${cetakDef()?'Aktif. Struk langsung dicetak':'Mati. Cetak manual dari struk'}</small></span><i class="sw"></i></button>
+  <button class="srow" data-act="cetakauto" aria-pressed="${cetakDef()}"><span class="stx"><b>Cetak struk otomatis</b><small>${cetakDef()?'Aktif. Struk langsung dicetak':'Mati. Cetak manual dari struk'}</small></span><i class="tgl"></i></button>
   <div class="mute" style="margin:8px 2px 14px;font-size:13px">Saat bayar, kasir tetap bisa mematikan atau menyalakan cetak untuk transaksi itu saja. Transaksi berikutnya kembali ke pengaturan ini.</div>
   <button class="btn full" data-act="bttest">Tes cetak</button>`);
   if(pg==='pasang')return setPage('Pasang aplikasi',pasangHtml());
@@ -1188,9 +1188,7 @@ function vAkun(){
   <button class="btn pri full" data-act="gantipass">Simpan password</button>`;
   return kh('tab')+`<h2 class="rpjudul">Akun</h2>
   <div class="me proff"><span class="av">${esc(n.trim().charAt(0).toUpperCase())}</span><div class="whoin"><b>${esc(n)}</b><span>${own?'Owner':'Kasir'}${S.email?' · '+esc(S.email):''}</span></div></div>
-  <div class="slist">
-    ${own?setRow('akpage','akun','Email dan password','Ganti email atau password').replace('data-act="akpage"','data-act="akpage" data-v="ubah"'):''}
-  </div>
+  ${own?`<div class="slist">${setRow('akpage','akun','Email dan password','Ganti email atau password').replace('data-act="akpage"','data-act="akpage" data-v="ubah"')}</div>`:''}
   <div class="slist akun-sec" style="margin-top:${own?18:0}px">${setRow('logout','keluar','Keluar','','bad')}</div>`;
 }
 function sKasirNew(){
