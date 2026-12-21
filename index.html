@@ -476,7 +476,7 @@ body.home .top{display:none}
 .kbox.kurang{background:var(--bad-bg);color:var(--bad)}
 #sheet.mid:has(.cod){width:min(560px,calc(100% - 20px));max-height:94%;padding:14px 16px 14px;overflow-y:auto}
 .cod h2{margin:0 0 6px;font-size:24px}
-.cod .cilist{margin:0 0 8px;padding:0 12px;max-height:22vh;overflow-y:auto}
+.cod .cilist{margin:0 0 8px;padding:0 12px;max-height:min(30vh,240px);overflow-y:auto}
 .cod .ci{padding:7px 0}
 .cod .ci-bot{margin-top:4px}
 .cod .totbox{padding:8px 16px;border-radius:12px;margin-bottom:10px}
@@ -554,6 +554,9 @@ body.home .top{display:none}
 .rc-foot{text-align:center;font-size:13px;color:#666;margin-top:14px}
 .rcpt.batal>*:not(.rc-stamp){opacity:.55}
 .rc-stamp{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #b3261e;color:#b3261e;font:700 28px var(--f-display);letter-spacing:.08em;padding:2px 14px;border-radius:6px;opacity:.85}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 50%,transparent) transparent}
+@supports not (scrollbar-width:thin){::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(120,130,140,.5);border-radius:999px}::-webkit-scrollbar-button{display:none}}
+.cod .cilist{padding-right:8px;overscroll-behavior:contain}
 </style>
 
 <header class="top">
