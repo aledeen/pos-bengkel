@@ -660,31 +660,44 @@ function numId(v){
   else t=t.replace(',','.');
   const n=parseFloat(t);return isFinite(n)?Math.round(n):null;
 }
-const IM_KOLOM={jenis:['jenis','tipe','kategori','type'],nama:['nama','namabarang','namaitem','barang','item','produk','namajasa'],harga:['harga','hargajual','jual','hargasatuan','price'],stok:['stok','qty','jumlah','stock'],modal:['modal','hargamodal','hpp','hargabeli','beli'],min:['stokminimal','minstok','minimal','batas','batasstok','stokmin']};
+const IM_KOLOM={jenis:['jenis','tipe','kategori','type'],nama:['nama','namabarang','namaitem','barang','item','produk','namajasa'],harga:['hargajual','jual','price','harga'],satuan:['hargasatuan','hargabarang'],stok:['stok','qty','jumlah','stock'],modal:['modal','hargamodal','hpp','hargabeli','beli'],min:['stokminimal','minstok','minimal','batas','batasstok','stokmin']};
 function bacaImpor(rows){
   rows=rows.filter(r=>r.some(c=>String(c??'').trim()!==''));
   if(rows.length<2)throw new Error('File kosong atau hanya berisi judul kolom.');
   const norm=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'');
-  const head=rows[0].map(norm),idx={};
-  for(const k in IM_KOLOM){const i=head.findIndex(h=>IM_KOLOM[k].includes(h));if(i>=0)idx[k]=i}
-  if(idx.nama==null||idx.harga==null)throw new Error('Kolom "Nama" dan "Harga jual" wajib ada di baris pertama. Unduh template untuk contoh.');
+  rows=rows.filter(r=>!(r.length===1&&/^sep=/i.test(String(r[0]).trim())));
+  const cocok=(h,k)=>IM_KOLOM[k].some(a=>h===a||(h.length>=3&&h.startsWith(a)));
+  const cari=r=>{const h=r.map(norm),o={};for(const k in IM_KOLOM){const i=h.findIndex(x=>x&&cocok(x,k));if(i>=0)o[k]=i}
+    if(o.harga!=null&&/satuan|beli/.test(h[o.harga])){o.satuan=o.harga;delete o.harga}
+    return o};
+  let hi=0,idx={};
+  for(let i=0;i<Math.min(rows.length,10);i++){const o=cari(rows[i]);if(o.nama!=null&&(o.harga!=null||o.satuan!=null)){hi=i;idx=o;break}}
+  if(idx.nama==null||(idx.harga==null&&idx.satuan==null)){
+    const t=rows[0].map(x=>String(x??'').trim()).filter(Boolean).slice(0,6).join(', ');
+    throw new Error('Kolom "Nama" dan "Harga jual" tidak ditemukan.'+(t?' Kolom yang terbaca: '+t+'.':'')+' Pastikan baris judul ada, atau unduh template untuk contoh.');
+  }
+  rows=rows.slice(hi);
+  const dariBeli=idx.harga==null;
   const get=(r,k)=>idx[k]==null?'':r[idx[k]]??'';
   const items=[],errors=[],seen=new Map();
   rows.slice(1).forEach((r,i)=>{
-    const baris=i+2,nama=String(get(r,'nama')).trim(),harga=numId(get(r,'harga'));
+    const baris=i+2,nama=String(get(r,'nama')).trim(),harga=numId(get(r,dariBeli?'satuan':'harga'));
     if(!nama&&harga==null)return;
     if(!nama){errors.push(`Baris ${baris}: nama kosong`);return}
     if(!harga||harga<=0){errors.push(`Baris ${baris}: harga "${nama}" kosong atau bukan angka`);return}
-    const stok=numId(get(r,'stok')),modal=numId(get(r,'modal')),min=numId(get(r,'min'));
+    const stok=numId(get(r,'stok')),min=numId(get(r,'min'));
+    let modal=numId(get(r,'modal'));let hargaJ=harga;
+    if(dariBeli){modal=harga;hargaJ=Math.round(harga*1.2/500)*500}
     const j=norm(get(r,'jenis'));
     const tipe=/^(jasa|service|servis|layanan)/.test(j)?'jasa':/^(part|spare|barang|oli|produk)/.test(j)?'part':(stok!=null||modal!=null?'part':'jasa');
     if((stok!=null&&stok<0)||(modal!=null&&modal<0)){errors.push(`Baris ${baris}: stok atau modal "${nama}" tidak boleh minus`);return}
-    const key=tipe+':'+nama.toLowerCase(),it={tipe,nama,harga,stok,modal,min,baris};
+    const key=tipe+':'+nama.toLowerCase(),it={tipe,nama,harga:hargaJ,stok,modal,min,baris};
     const ex=(tipe==='jasa'?S.jasa:S.parts).find(x=>x.nama.trim().toLowerCase()===nama.toLowerCase());
     it.id=ex?.id||null;
-    if(seen.has(key)){items[seen.get(key)]=it;errors.push(`Baris ${baris}: "${nama}" muncul dua kali, yang terakhir dipakai`)}else{seen.set(key,items.length);items.push(it)}
+    if(seen.has(key)){const o=items[seen.get(key)];if(dariBeli&&stok!=null)it.stok=(o.stok||0)+stok;items[seen.get(key)]=it;if(!dariBeli)errors.push(`Baris ${baris}: "${nama}" muncul dua kali, yang terakhir dipakai`)}else{seen.set(key,items.length);items.push(it)}
   });
   if(!items.length)throw new Error('Tidak ada baris yang bisa diimpor.'+(errors.length?' '+errors[0]:''));
+  if(dariBeli)errors.unshift('Kolom "Harga Satuan" dibaca sebagai harga beli (modal). Harga jual otomatis modal + 20%, bisa diubah nanti di Stok. Barang kembar digabung dan Qty dijumlah.');
   return {items,errors};
 }
 function templateCSV(){
