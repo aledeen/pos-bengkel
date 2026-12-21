@@ -1361,6 +1361,14 @@ function sPart(id){
   <div class="field"><label for="p-min">Batas stok menipis</label><input id="p-min" inputmode="numeric" value="${p?.min_stok??3}" ${ro?'disabled':''}></div>
   ${ro?'<div class="note">Hanya owner yang bisa mengubah.</div>':`<button class="btn pri full" data-act="savepart" data-v="${id||''}">Simpan</button>${id?`<button class="btn dng full" style="margin-top:10px" data-act="hapusitem" data-v="part:${id}">Hapus sparepart</button>`:''}`}`);
 }
+function sKeluar(){
+  const n=Object.keys(ui.cart||{}).length;
+  ui.sheet={k:'keluar'};
+  openSheet(`<h2>Keluar dari akun?</h2>
+  <div class="mute" style="margin-bottom:${n?10:14}px">Kamu perlu masuk lagi dengan email dan password untuk memakai aplikasi.</div>
+  ${n?`<div class="note warnbox">Ada <b>${n} item</b> di keranjang yang belum dibayar. Keranjang akan dikosongkan.</div>`:''}
+  <div class="row" style="gap:10px"><button class="btn" style="flex:1" data-act="closesheet">Batal</button><button class="btn dng" style="flex:1" data-act="dologout">Ya, keluar</button></div>`,false,false,true);
+}
 function sHapus(v){
   const [t,id]=v.split(':'),x=(t==='jasa'?S.jasa:S.parts).find(i=>i.id===id);if(!x||!isOwner())return;
   const aktif=S.orders.filter(o=>['antri','dikerjakan','selesai'].includes(o.status)&&o.items.some(i=>i.ref===id)).length;
@@ -1468,7 +1476,8 @@ const A={
     if(r.error)throw r.error;
     ui.akPage=null;render();toast('Password sudah diganti.');
   },
-  async logout(){await sb.auth.signOut();showLogin()},
+  logout(){sKeluar()},
+  async dologout(){closeSheet();await sb.auth.signOut();showLogin()},
   async retry(){await reload()},
   async tab(v){if(v==='pengaturan')ui.setPage=null;if(v==='akun')ui.akPage=null;ui.tab=v;closeSheet();render();if(v==='tim')await refreshKasir()},
   kasirnew(){sKasirNew()},
