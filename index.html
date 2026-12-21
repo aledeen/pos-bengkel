@@ -229,8 +229,8 @@ function showLogin(msg){
   l.innerHTML=`<div class="lbox"><div class="brand" style="color:var(--ink);font-size:34px">Maju Motor<small style="color:var(--mute)">Kasir bengkel motor</small></div>
   <h2 style="margin-top:22px">Masuk sebagai</h2>
   <div class="rolesel" role="group" aria-label="Masuk sebagai">
-    <button data-act="lrole" data-v="owner" aria-pressed="${ui.loginRole==='owner'}">Owner<small>Laporan, stok, harga</small></button>
-    <button data-act="lrole" data-v="kasir" aria-pressed="${ui.loginRole==='kasir'}">Kasir<small>Antrean dan bayar</small></button>
+    <button data-act="lrole" data-v="owner" aria-pressed="${ui.loginRole==='owner'}">Owner</button>
+    <button data-act="lrole" data-v="kasir" aria-pressed="${ui.loginRole==='kasir'}">Kasir</button>
   </div>
   <div class="field"><label for="l-email">Email</label><input id="l-email" type="email" autocomplete="username" inputmode="email"></div>
   <div class="field"><label for="l-pass">Password</label><input id="l-pass" type="password" autocomplete="current-password"></div>
