@@ -63,6 +63,7 @@ button{cursor:pointer}
 .nav button{border:0;background:transparent;padding:10px 4px 9px;font-weight:600;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
 .nav button[hidden]{display:none}
 .nav.kasir{grid-template-columns:repeat(2,1fr)}
+.nav.owner{grid-template-columns:repeat(4,1fr)}
 .nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-current="page"]{color:var(--accent)}
 h2{font-family:var(--f-display);font-size:26px;margin:0 0 10px;letter-spacing:.01em;text-wrap:balance}
@@ -128,6 +129,7 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   #app{max-width:none;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr;grid-template-areas:"top top" "nav view";border:0}
   .top{grid-area:top;padding:14px 28px}
   .brand{font-size:26px}
+  .nav,.nav.kasir,.nav.owner{grid-template-columns:1fr}
   .nav{grid-area:nav;grid-template-columns:1fr;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:16px 12px}
   .nav button{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 14px;font-size:15px;border-radius:10px;text-align:left}
   .nav button[aria-current="page"]{background:var(--card);border:1px solid var(--line)}
@@ -155,6 +157,7 @@ pre.struk{background:#fff;color:#111;border:1px dashed #999;border-radius:8px;pa
   <button data-act="tab" data-v="antrean"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Antrean</button>
   <button data-act="tab" data-v="stok"><svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>Stok</button>
   <button id="nav-ring" data-act="tab" data-v="ringkasan"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Ringkasan</button>
+  <button id="nav-kasir" data-act="tab" data-v="kasir"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c2 .6 3 2.6 3 5.5"/></svg>Kasir</button>
 </nav>
 <div id="login"></div>
 <div id="scrim" data-act="close"></div>
@@ -178,7 +181,7 @@ const jam=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-di
 const SHORT={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 const LABEL={antri:'Antri',dikerjakan:'Dikerjakan',selesai:'Selesai, belum bayar',lunas:'Lunas',bon:'Bon',batal:'Batal'};
 
-let S={me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
+let S={kasir:null,me:null,jasa:[],parts:[],modal:{},mekanik:[],orders:[],ring:null};
 let ui={loginRole:(()=>{try{return localStorage.getItem('login-role')==='kasir'?'kasir':'owner'}catch(e){return 'owner'}})(),sqA:'',sqS:'',tab:'antrean',filter:'aktif',seg:'part',addSeg:'jasa',q:'',metode:'Tunai',uang:'',sheet:null,newItem:false,ch:null,loadErr:false};
 const total=o=>o.items.reduce((a,i)=>a+i.harga*i.qty,0);
 const getO=id=>S.orders.find(o=>o.id===id);
@@ -257,11 +260,11 @@ function render(){
   if(!S.me)return;
   document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===ui.tab?'page':'false'));
   $('#who').textContent=(S.me.nama||'Pengguna')+' · '+(isOwner()?'Owner':'Kasir');
-  $('#nav-ring').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());
-  if(!isOwner()&&ui.tab==='ringkasan')ui.tab='antrean';
+  $('#nav-ring').hidden=!isOwner();$('#nav-kasir').hidden=!isOwner();$('#nav').classList.toggle('kasir',!isOwner());$('#nav').classList.toggle('owner',isOwner());
+  if(!isOwner()&&(ui.tab==='ringkasan'||ui.tab==='kasir'))ui.tab='antrean';
   const v=$('#view');
   v.innerHTML=ui.loadErr?`<div class="lock"><h2>Data belum termuat</h2>${navigator.onLine?'Ada masalah saat mengambil data.':'Tidak ada internet.'}<br><br><button class="btn pri" data-act="retry">Coba lagi</button></div>`
-    :ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():vRingkasan();
+    :ui.tab==='antrean'?vAntrean():ui.tab==='stok'?vStok():ui.tab==='kasir'?vKasir():vRingkasan();
   const si=$('#s-in');
   if(si)si.addEventListener('input',e=>{if(ui.tab==='antrean'){ui.sqA=e.target.value;$('#list').innerHTML=antreanList()}else{ui.sqS=e.target.value;$('#list').innerHTML=stokList()}});
 }
@@ -335,6 +338,44 @@ function vRingkasan(){
   ${r.bon.length?r.bon.map(o=>`<div class="card"><div class="row sp"><div><strong>${esc(o.nama)}</strong><div class="mute">${esc(o.plat)} · ${rp(o.total)}</div></div><button class="btn pri" data-act="lunasi" data-v="${o.id}">Lunasi</button></div></div>`).join(''):'<div class="mute">Tidak ada bon.</div>'}
   <h3>Stok menipis</h3>
   ${r.stok_menipis.length?r.stok_menipis.map(p=>`<div class="card row sp"><span>${esc(p.nama)}</span><span class="badge-low">Sisa ${p.stok}</span></div>`).join(''):'<div class="mute">Semua stok aman.</div>'}`;
+}
+
+
+/* ---------- akun kasir (khusus owner, lewat fungsi server) ---------- */
+async function kasirCall(body){
+  const {data,error}=await sb.functions.invoke('kelola-kasir',{body});
+  if(error)throw new Error(navigator.onLine?'Tidak bisa menghubungi server.':'Tidak ada internet. Coba lagi setelah tersambung.');
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
+async function refreshKasir(){const d=await kasirCall({action:'list'});S.kasir=d.kasir;if(ui.tab==='kasir')render()}
+function vKasir(){
+  if(!isOwner())return `<div class="lock"><h2>Khusus owner</h2>Hanya owner yang bisa mengelola akun kasir.</div>`;
+  const k=S.kasir;
+  return `<h2>Akun kasir</h2>
+  <div class="note">Kasir bisa mencatat motor, jasa, sparepart, dan pembayaran. Kasir tidak melihat harga modal, laporan, dan tidak bisa membatalkan transaksi.</div>
+  ${k===null?'<div class="mute">Memuat akun...</div>':k.length?k.map(x=>`<div class="card"><div><strong>${esc(x.nama||x.email)}</strong><div class="mute">${esc(x.email)}</div></div>
+    <div class="row" style="margin-top:10px"><button class="btn" style="flex:1" data-act="kasirpass" data-v="${x.id}">Ganti password</button><button class="btn dng" style="flex:1" data-act="kasirdel" data-v="${x.id}">Hapus</button></div></div>`).join(''):'<div class="mute" style="margin-bottom:12px">Belum ada akun kasir.</div>'}
+  <button class="btn pri full" data-act="kasirnew" style="margin-top:6px">+ Tambah kasir</button>`;
+}
+function sKasirNew(){
+  openSheet(`<h2>Tambah kasir</h2>
+  <div class="field"><label for="k-nama">Nama kasir</label><input id="k-nama" autocomplete="off"></div>
+  <div class="field"><label for="k-email">Email untuk masuk</label><input id="k-email" type="email" inputmode="email" autocomplete="off"></div>
+  <div class="field"><label for="k-pass">Password (minimal 8 karakter)</label><input id="k-pass" type="password" autocomplete="new-password"></div>
+  <div class="note">Sampaikan email dan password ini ke kasir. Setelah itu kasir bisa langsung masuk lewat tombol Kasir.</div>
+  <button class="btn pri full" data-act="savekasir">Buat akun kasir</button>`);
+}
+function sKasirPass(id){
+  const k=(S.kasir||[]).find(x=>x.id===id);if(!k)return;
+  openSheet(`<h2>Ganti password</h2><div class="mute" style="margin-bottom:12px">${esc(k.nama||k.email)} · ${esc(k.email)}</div>
+  <div class="field"><label for="k-pass">Password baru (minimal 8 karakter)</label><input id="k-pass" type="password" autocomplete="new-password"></div>
+  <button class="btn pri full" data-act="savepass" data-v="${id}">Simpan password</button>`);
+}
+function sKasirDel(id){
+  const k=(S.kasir||[]).find(x=>x.id===id);if(!k)return;
+  openSheet(`<h2>Hapus akun kasir?</h2><div style="margin-bottom:14px">Akun <strong>${esc(k.nama||k.email)}</strong> (${esc(k.email)}) tidak bisa masuk lagi. Riwayat transaksi tetap ada. Ini tidak bisa dibatalkan.</div>
+  <button class="btn dng full" data-act="dodel" data-v="${id}">Ya, hapus akun</button>`);
 }
 
 /* ---------- sheets ---------- */
@@ -448,7 +489,24 @@ const A={
   },
   async logout(){await sb.auth.signOut();showLogin()},
   async retry(){await reload()},
-  tab(v){ui.tab=v;closeSheet();render()},
+  async tab(v){ui.tab=v;closeSheet();render();if(v==='kasir')await refreshKasir()},
+  kasirnew(){sKasirNew()},
+  kasirpass(v){sKasirPass(v)},
+  kasirdel(v){sKasirDel(v)},
+  async savekasir(){
+    const nama=$('#k-nama').value.trim(),email=$('#k-email').value.trim(),password=$('#k-pass').value;
+    if(!email){toast('Isi email kasir.');return}
+    if(password.length<8){toast('Password minimal 8 karakter.');return}
+    await kasirCall({action:'create',nama,email,password});
+    closeSheet();await refreshKasir();toast('Akun kasir dibuat.');
+  },
+  async savepass(v){
+    const password=$('#k-pass').value;
+    if(password.length<8){toast('Password minimal 8 karakter.');return}
+    await kasirCall({action:'reset',id:v,password});
+    closeSheet();toast('Password diganti.');
+  },
+  async dodel(v){await kasirCall({action:'delete',id:v});closeSheet();await refreshKasir();toast('Akun kasir dihapus.')},
   filter(v){ui.filter=v;render()},
   seg(v){ui.seg=v;ui.sqS='';render()},
   close(){closeSheet()},
