@@ -576,6 +576,10 @@ body.home .top{display:none}
 .selact{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}.selact .btn{padding:10px 6px;font-size:14px}
 .selact .btn:disabled{opacity:.45}
 .selmode .tile-b{padding-top:36px!important}
+.okhead{display:flex;align-items:center;gap:12px;margin:2px 0 10px}
+.okhead i{flex:none;width:40px;height:40px;border-radius:50%;background:#1f7a45;display:grid;place-items:center}
+.okhead svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.okhead b{display:block;font:700 20px var(--f-display)}.okhead small{font-size:13px;color:var(--mute)}
 </style>
 
 <header class="top">
@@ -609,7 +613,9 @@ const SB_URL='https://bghzemxcxkxkbraznggv.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJnaHplbXhjeGt4a2JyYXpuZ2d2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc4MzU1NDYsImV4cCI6MjExMzQxMTU0Nn0.XaPrx2dcYdYoW4xnGSd3SNxx7TU4DzurAEzfe81njXo';
 const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 /* Header struk. Ganti nama, alamat, dan telepon sesuai bengkel. */
-const BK0={nama:'POS Bengkel',alamat:'',telp:''};
+const BK0={nama:'POS Bengkel',alamat:'',telp:'',struk_pesan:null};
+const PESAN0='Terima kasih.\nHati-hati di jalan!';
+const pesanStruk=()=>{const v=bk().struk_pesan;return String(v==null?PESAN0:v).split('\n').map(x=>x.trim()).filter(Boolean).slice(0,2)};
 const bk=()=>S.bengkel||BK0;
 const TEMA=['auto','light','dark'],TEMA_L={auto:'Otomatis',light:'Terang',dark:'Gelap'};
 const getTema=()=>{try{const t=localStorage.getItem('tema');return TEMA.includes(t)?t:'auto'}catch(e){return 'auto'}};
@@ -658,7 +664,7 @@ async function loadAll(){
     sb.from('mekanik').select('nama').eq('aktif',true).order('nama'),
     sb.from('orders').select('id,plat,nama,keluhan,mekanik,status,metode,created_at,wa,bukti,order_items(id,tipe,ref_id,nama,harga,qty)')
       .or(`status.in.(antri,dikerjakan,selesai),created_at.gte.${since}`).order('created_at',{ascending:false}),
-    sb.from('pengaturan').select('nama,alamat,telp').maybeSingle()
+    sb.from('pengaturan').select('nama,alamat,telp,struk_pesan').maybeSingle()
   ]);
   S.bengkel=ok(pg)||BK0;lsSet('bengkel-nama',S.bengkel.nama);
   S.jasa=ok(j);S.parts=ok(p);S.mekanik=ok(m).map(x=>x.nama);
@@ -1222,6 +1228,7 @@ function vPengaturan(){
   <div class="field"><label for="b-nama">Nama bengkel</label><input id="b-nama" maxlength="60" value="${esc(B.nama)}"></div>
   <div class="field"><label for="b-alamat">Alamat (boleh kosong)</label><input id="b-alamat" maxlength="120" value="${esc(B.alamat)}"></div>
   <div class="field"><label for="b-telp">Nomor telepon (boleh kosong)</label><input id="b-telp" inputmode="tel" maxlength="30" value="${esc(B.telp)}"></div>
+  <div class="field"><label for="b-pesan">Pesan di bawah struk (maksimal 2 baris)</label><textarea id="b-pesan" rows="2" maxlength="70" placeholder="Terima kasih.&#10;Hati-hati di jalan!">${esc(B.struk_pesan==null?PESAN0:B.struk_pesan)}</textarea></div>
   <button class="btn pri full" data-act="savebk">Simpan</button>`);
   if(pg==='printer')return setPage('Printer struk',`<div class="note">Nyalakan printer thermal 58 mm, lalu tekan tes cetak dan pilih printernya. Kalau printer tidak terbaca, pakai tombol "Cetak via aplikasi" di struk.</div>
   <button class="srow" data-act="cetakauto" aria-pressed="${cetakDef()}"><span class="stx"><b>Cetak struk otomatis</b><small>${cetakDef()?'Aktif. Struk langsung dicetak':'Mati. Cetak manual dari struk'}</small></span><i class="tgl"></i></button>
@@ -1299,7 +1306,7 @@ function kartuStruk(o){
     ${o.items.map(i=>`<div class="rc-item"><div class="rc-n">${esc(i.nama)}</div><div class="rc-d"><span>${i.qty} × ${rp(i.harga)}</span><b>${rp(i.qty*i.harga)}</b></div></div>`).join('')}
     <div class="rc-dash"></div>
     <div class="rc-total"><span>Total</span><b>${rp(total(o))}</b></div>
-    <div class="rc-foot">Terima kasih. Hati-hati di jalan!</div>
+    ${pesanStruk().length?`<div class="rc-foot">${pesanStruk().map(esc).join('<br>')}</div>`:''}
     ${batal?'<div class="rc-stamp">DIBATALKAN</div>':''}
   </div>`;
 }
@@ -1309,8 +1316,10 @@ function sOrder(id){
   const done=['lunas','bon','batal'].includes(o.status);
   const step=o.status==='antri'?['dikerjakan','Mulai dikerjakan']:o.status==='dikerjakan'?['selesai','Tandai selesai']:null;
   if(done){
-    let k=kartuStruk(o);
-    if(o.status!=='batal')k+=`<button class="btn pri full" style="margin-bottom:12px" data-act="bt" data-v="${o.id}">Cetak struk Bluetooth</button>`;
+    const baru=ui.baruId===o.id&&o.status!=='batal';
+    let k=(baru?`<div class="okhead"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i><div><b>Pembayaran berhasil</b><small>Stok sudah dikurangi. Berikut rincian transaksinya.</small></div></div>`:'')+kartuStruk(o);
+    if(baru)k+=`<button class="btn pri full" style="margin-bottom:8px" data-act="closesheet">Selesai</button>`;
+    if(o.status!=='batal')k+=`<button class="btn${baru?'':' pri'} full" style="margin-bottom:12px" data-act="bt" data-v="${o.id}">Cetak struk Bluetooth</button>`;
     if(o.bukti)k+=`<h3 style="margin-top:4px">Bukti pembayaran</h3><div id="bukti-w" class="buktiw"><img id="bukti-img" alt="Foto bukti pembayaran" hidden></div>`;
     if(o.status==='bon')k+=`<button class="btn pri full" data-act="lunasi" data-v="${o.id}" style="margin-bottom:8px">Lunasi bon</button>`;
     if((o.status==='lunas'||o.status==='bon')&&isOwner())k+=`<button class="btn dng full" data-act="void" data-v="${o.id}">Batalkan transaksi (stok kembali)</button>`;
@@ -1369,7 +1378,7 @@ function strukText(o){
   if(B.telp)L.push(B.telp);
   L.push('--------------------------------',new Date(o.t).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+' '+jam(o.t),'Plat: '+(o.plat||'-')+(o.nama?'  ('+o.nama+')':''),'--------------------------------');
   o.items.forEach(i=>L.push(i.nama+'\n   '+i.qty+' x '+rp(i.harga)+'  = '+rp(i.qty*i.harga)));
-  L.push('--------------------------------','TOTAL  '+rp(total(o)),'Bayar  '+(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':''),'','Terima kasih. Hati-hati di jalan!');
+  L.push('--------------------------------','TOTAL  '+rp(total(o)),'Bayar  '+(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':''),'',...pesanStruk());
   return L.join('\n');
 }
 const EYE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
@@ -1403,7 +1412,7 @@ function strukCanvas(o){
   rule();
   LR('TOTAL',rp(total(o)),true);
   LR('Bayar',(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':''));
-  sp(10);T('Terima kasih.','c');T('Hati-hati di jalan!','c');
+  sp(10);pesanStruk().forEach(x=>T(x,'c'));
   const H=P*2+R.reduce((a,r)=>a+(r.k==='sp'?r.h:r.k==='rule'?LH*0.7:LH),0);
   const c=document.createElement('canvas');c.width=W*SC;c.height=Math.ceil(H)*SC;
   const g=c.getContext('2d');g.scale(SC,SC);g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='middle';
@@ -1436,7 +1445,7 @@ function escpos(o){
   o.items.forEach(i=>{wrap(i.nama).forEach(txt);txt(lr('  '+i.qty+' x '+rp(i.harga),rp(i.qty*i.harga)))});
   txt(line);cmd([0x1b,0x45,1]);txt(lr('TOTAL',rp(total(o))));cmd([0x1b,0x45,0]);
   txt(lr('Bayar',(o.metode||'-')+(o.status==='bon'?' (BELUM LUNAS)':'')));
-  cmd([0x1b,0x61,1]);txt('');txt('Terima kasih.');txt('Hati-hati di jalan!');cmd([0x0a,0x0a,0x0a,0x0a,0x1b,0x61,0]);
+  cmd([0x1b,0x61,1]);txt('');pesanStruk().forEach(x=>wrap(x).forEach(txt));cmd([0x0a,0x0a,0x0a,0x0a,0x1b,0x61,0]);
   return new Uint8Array(E);
 }
 const BT={dev:null,ch:null};
@@ -1569,7 +1578,7 @@ const A={
     const bon=ui.metode==='Bon';
     const fotoOk=await simpanBukti(oid);
     ui.cart={};ui.co={plat:'',nama:'',wa:''};ui.uang='';
-    await reload();closeSheet();if(ui.cetak&&getO(oid))sOrder(oid);
+    ui.baruId=oid;await reload();closeSheet();if(getO(oid))sOrder(oid);
     const pm=await cetakAuto(oid);
     toast((!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':bon?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.')+pm);
   },
@@ -1634,7 +1643,7 @@ const A={
   },
   close(){closeSheet()},
   new(){sNew()},
-  open(v){ui.q='';ui.newItem=false;ui.uang='';ui.cetak=cetakDef();if(ui.foto){URL.revokeObjectURL(ui.foto.url);ui.foto=null}sOrder(v)},
+  open(v){ui.baruId=null;ui.q='';ui.newItem=false;ui.uang='';ui.cetak=cetakDef();if(ui.foto){URL.revokeObjectURL(ui.foto.url);ui.foto=null}sOrder(v)},
   async create(){
     const plat=$('#f-plat').value.trim().toUpperCase(),keluhan=$('#f-kel').value.trim(),nama=$('#f-nama').value.trim(),mekanik=$('#f-mek').value.trim();
     if(!plat&&!keluhan){toast('Isi plat nomor atau keluhan dulu.');return}
@@ -1684,7 +1693,7 @@ const A={
     if(ui.metode==='Tunai'){const u=parseInt(ui.uang)||0;if(u&&u<t){toast('Uang diterima kurang '+rp(t-u)+'.');return}}
     ok(await sb.rpc('bayar_order',{p_order:v,p_metode:ui.metode,p_nama:nama}));
     const fotoOk=await simpanBukti(v);
-    ui.uang='';await reload();if(!ui.cetak)closeSheet();const pm=await cetakAuto(v);
+    ui.uang='';ui.baruId=v;await reload();const pm=await cetakAuto(v);
     toast((!fotoOk?'Pembayaran tercatat, tapi foto gagal tersimpan.':ui.metode==='Bon'?'Dicatat sebagai bon.':'Pembayaran tercatat. Stok berkurang.')+pm);
   },
   async lunasi(v){ok(await sb.rpc('lunasi_bon',{p_order:v}));await reload();toast('Bon dilunasi.')},
@@ -1710,8 +1719,9 @@ const A={
   cetak(v){const o=getO(v);if(!o)return;$('#printarea').textContent=strukText(o);window.print()},
   async savebk(){
     const nama=$('#b-nama').value.trim(),alamat=$('#b-alamat').value.trim(),telp=$('#b-telp').value.trim();
+    const struk_pesan=$('#b-pesan').value.split('\n').map(x=>x.trim().slice(0,34)).filter(Boolean).slice(0,2).join('\n');
     if(!nama){toast('Isi nama bengkel.');return}
-    const r=ok(await sb.from('pengaturan').update({nama,alamat,telp}).eq('id',true).select('nama,alamat,telp'));
+    const r=ok(await sb.from('pengaturan').update({nama,alamat,telp,struk_pesan}).eq('id',true).select('nama,alamat,telp,struk_pesan'));
     if(!r.length)throw new Error('Tidak bisa menyimpan. Pastikan masuk sebagai owner.');
     S.bengkel=r[0];lsSet('bengkel-nama',nama);ui.setPage=null;render();toast('Tersimpan.');
   },
