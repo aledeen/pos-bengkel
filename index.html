@@ -580,6 +580,29 @@ body.home .top{display:none}
 .okhead i{flex:none;width:40px;height:40px;border-radius:50%;background:#1f7a45;display:grid;place-items:center}
 .okhead svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .okhead b{display:block;font:700 20px var(--f-display)}.okhead small{font-size:13px;color:var(--mute)}
+/* Login di tablet dan laptop: kartu di tengah di atas latar gelap */
+@media (min-width:600px){
+  #login{padding:0;align-items:flex-start;justify-content:center;overflow-y:auto;background:radial-gradient(900px 520px at 15% 8%,rgba(255,122,61,.22),transparent 60%),radial-gradient(800px 600px at 90% 100%,rgba(70,120,160,.28),transparent 60%),linear-gradient(160deg,#233f56 0%,#101c27 100%)}
+  .lwrap{display:flex;align-items:center;justify-content:center;width:100%;height:auto;min-height:100%;padding:28px 20px;position:relative}
+  .lhero{display:flex;position:absolute;inset:0;padding:0 0 38px;align-items:flex-end;justify-content:center;background:none;overflow:hidden;pointer-events:none}
+  .lhero::before{content:"";position:absolute;left:-140px;top:-160px;width:520px;height:520px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='.5'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat;opacity:.08}
+  .lgear{right:-120px;bottom:-140px;width:600px;height:600px;opacity:.08}
+  .lh-in{position:static;max-width:none;margin:0;padding:0}
+  .lh-in .mark,.lh-name,.lh-sub{display:none}
+  .lh-list{position:absolute;left:24px;right:24px;bottom:34px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0;padding:0;list-style:none;font-size:13px}
+  .lh-list li{padding:7px 14px 7px 28px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#d6e2ec;backdrop-filter:blur(4px)}
+  .lh-list li{position:relative}.lh-list li::before{content:"";position:absolute;border-radius:50%;background:#ff7a3d;left:12px;top:50%;margin-top:-4px;width:8px;height:8px}
+  .lbox{position:relative;z-index:1;width:100%;max-width:440px;padding:40px 38px 30px;background:var(--card);border:1px solid rgba(255,255,255,.1);border-radius:26px;box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.15);align-self:auto;justify-self:auto;margin-bottom:56px}
+  .lhero::before,.lgear{opacity:.06}
+  .lbrand{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;margin-bottom:26px;font-size:32px!important}
+  .lbrand .mark.big{width:64px;height:64px;border-radius:18px;box-shadow:0 10px 24px -8px rgba(255,90,20,.55)}
+  .lbrand .mark.big svg{width:34px;height:34px}
+  .lbrand .lbn{display:block;white-space:normal;line-height:1.05}
+  .lbrand small{font-size:14px!important;margin-top:6px!important;letter-spacing:.02em}
+  .ltitle,.lsub{text-align:center}
+  .ltitle{font-size:24px}.lsub{margin-bottom:22px;font-size:14px}
+}
+@media (min-width:600px) and (max-height:800px){.lh-list{display:none}.lbox{padding:28px 34px 22px;margin-bottom:0}.lbrand{margin-bottom:16px;gap:10px}.lbrand .mark.big{width:52px;height:52px}}
 </style>
 
 <header class="top">
